@@ -44,6 +44,7 @@ describe("Calc2 named labor rates", () => {
       cy.getByTestId("calc-final-grand-total").should("contain", "750.00");
       cy.getByTestId("calc-table-rate-Assembly").select("arm");
       cy.getByTestId("calc-final-grand-total").should("contain", "650.00");
+      cy.openNormRates();
       inputAmount("calc-norm-rates-amount-0", 300);
       cy.getByTestId("calc-final-grand-total").should("contain", "750.00");
 
@@ -65,10 +66,12 @@ describe("Calc2 named labor rates", () => {
 
       // Returning to the parts stage uses the final stage's latest prices.
       cy.getByTestId("calc-final-stage-back-button").click();
+      cy.openNormRates();
       cy.getByTestId("calc-norm-rates-amount-0").find("input").should("have.value", "300");
       cy.getByTestId("calc-body-parts-stage-accept-button").click();
       cy.getByTestId("calc-final-grand-total").should("contain", "750.00");
 
+      cy.openNormRates();
       cy.getByTestId("calc-norm-rates-add").click();
       cy.getByTestId("calc-norm-rates-name-2").clear().type("Special");
       inputAmount("calc-norm-rates-amount-2", 500);
