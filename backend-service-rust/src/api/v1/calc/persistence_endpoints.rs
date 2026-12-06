@@ -97,9 +97,26 @@ pub async fn save_calculation(
     log_event(
         LogLevel::Info,
         format!("Save calculation {:?} as {:?}", req.car.vin, &file_name),
-        Some(user_email),
+        Some(&user_email),
     );
-    safe_write_overwrite(user_path, file_path, json, &app_state.cache).await?;
+    safe_write_overwrite(user_path.clone(), file_path, json, &app_state.cache).await?;
+
+    // Link any photos of this calculation to the saved file so they are never treated as
+    // abandoned. Best-effort; the account lock is already held, so no re-locking here.
+    if let Some(calculation_id) = req
+        .additional_fields
+        .get("calculationId")
+        .and_then(serde_json::Value::as_str)
+    {
+        crate::api::v1::photos::mark_saved_locked(
+            &app_state,
+            &user_email,
+            &user_path,
+            calculation_id,
+            &file_name,
+        )
+        .await;
+    }
 
     Ok(Json(SaveSuccessResponse {
         saved_file_path: file_name,

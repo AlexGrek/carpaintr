@@ -19,6 +19,8 @@ pub async fn cleanup_task(state: Arc<AppState>) {
         );
     }
 
+    crate::api::v1::photos::cleanup_unsaved(&state).await;
+
     let notifications_clean_result =
         notifications::cleanup_old_read_notifications(&state.db.notifications_tree);
     if let Err(e) = notifications_clean_result {

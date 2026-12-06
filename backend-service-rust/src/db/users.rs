@@ -9,6 +9,7 @@ const REQUESTS_TREE_NAME: &str = "support_requests";
 const NOTIFICATIONS_TREE_NAME: &str = "notifications";
 const ATTACHMENTS_TREE_NAME: &str = "attachments";
 const LAST_VISIT_TREE_NAME: &str = "last_visit";
+const PHOTO_LINKS_TREE_NAME: &str = "photo_links";
 
 #[derive(Clone)]
 pub struct AppDb {
@@ -18,7 +19,9 @@ pub struct AppDb {
     pub notifications_tree: Tree,
     pub attachments_tree: Tree,
     pub mcp_tree: Tree,
-    pub last_visit_tree: Tree
+    pub last_visit_tree: Tree,
+    /// Calculation photo permalink token -> owner/file lookup (see api::v1::photos).
+    pub photo_links_tree: Tree,
 }
 
 impl AppDb {
@@ -30,7 +33,8 @@ impl AppDb {
         let notifications_tree = db.open_tree(NOTIFICATIONS_TREE_NAME)?;
         let attachments_tree = db.open_tree(ATTACHMENTS_TREE_NAME)?;
         let last_visit_tree = db.open_tree(LAST_VISIT_TREE_NAME)?;
-        Ok(Self { mcp_tree, users_tree, requests_tree, notifications_tree, attachments_tree, last_visit_tree })
+        let photo_links_tree = db.open_tree(PHOTO_LINKS_TREE_NAME)?;
+        Ok(Self { mcp_tree, users_tree, requests_tree, notifications_tree, attachments_tree, last_visit_tree, photo_links_tree })
     }
 
     pub fn insert_user(&self, user: &User) -> Result<(), AppError> {

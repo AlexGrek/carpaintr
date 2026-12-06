@@ -66,6 +66,12 @@ Authenticate and receive JWT token.
 
 ---
 
+### `GET /api/v1/public/photos/{token}`
+Permalink to a calculation photo; the unguessable token in the URL is the credential. No authentication.
+See [Calculation Photo Endpoints](#calculation-photo-endpoints).
+
+---
+
 ## License Endpoints
 
 Auth: **JWT required**
@@ -448,6 +454,77 @@ Load a saved calculation by filename.
 List all saved calculations for the user.
 
 **Response:** Array of file summary objects.
+
+---
+
+## Calculation Photo Endpoints
+
+Auth: **JWT + license** for managing photos; **none** for viewing (see the permalink below).
+Design, storage layout and the planned per-part assignment:
+[photo-attachments.md](photo-attachments.md).
+
+A calculation can carry up to **15 photos** (JPEG, PNG or WebP, max **10 MiB** each). They are keyed by the
+calculation's top-level `calculationId` (a client-generated UUID that exists before the first save), so photos
+can be added before the calculation is saved. `calculationId` must match `[A-Za-z0-9_-]{8,128}`, otherwise
+`400`. Each user has a separate photo space: the same `calculationId` under another account is a different,
+empty set.
+
+Photo object:
+```json
+{
+  "id": "9f2c…64 hex chars…",
+  "fileName": "IMG_0001.jpg",
+  "contentType": "image/jpeg",
+  "size": 204800,
+  "createdAt": "2026-12-06T17:35:09.520Z",
+  "partName": null,
+  "url": "/api/v1/public/photos/9f2c…"
+}
+```
+`id` is a 256-bit random token and the secret in the permalink `url`. `partName` is reserved for assigning a
+photo to a car part and is always `null` for now.
+
+### `GET /api/v1/user/calc-photos/{calculationId}`
+List the photos of a calculation (empty list if it has none).
+
+**Response:** `{ "photos": [ <photo> ], "max": 15, "saved": false }`. `saved` becomes `true` once the owning
+calculation has been saved.
+
+---
+
+### `POST /api/v1/user/calc-photos/{calculationId}`
+Upload one photo (multipart). Fields: `file` (required) and `storeFileName` (optional, the saved calculation's
+file name if it has one, used to link the photos to the saved calculation immediately).
+
+The format is detected from the file's bytes, not from the declared type or name. The web client downscales to
+at most 1920 px before uploading; the server does not resize.
+
+**Response:** `201 Created` with the photo object.
+
+| Status | Reason |
+|--------|--------|
+| `400` | Invalid `calculationId`, missing/empty `file`, malformed multipart |
+| `409` | The calculation already has 15 photos |
+| `413` | Photo larger than 10 MiB |
+| `415` | Not a JPEG, PNG or WebP image (SVG, HTML, GIF, … are rejected) |
+
+---
+
+### `DELETE /api/v1/user/calc-photos/{calculationId}/{photoId}`
+Delete a photo. This also **revokes its permalink**.
+
+**Response:** `204 No Content`; `404` if the photo does not exist.
+
+---
+
+### `GET /api/v1/public/photos/{token}` (no auth)
+Permalink to a photo: the URL **is** the secret. Anyone who has it can view the photo, with no
+`Authorization` header, so it works in `<img src>`, in emails and (later) in PDFs. `{token}` is the photo's
+`id`. Unknown, malformed and revoked tokens all return the same plain `404`.
+
+**Response:** the image bytes with `Content-Type: image/jpeg|png|webp`, `Content-Disposition: inline`,
+`X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex, nofollow` and
+`Cache-Control: public, max-age=3600` (a deleted photo can stay visible in browser caches for up to an hour).
 
 ---
 

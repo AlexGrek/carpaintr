@@ -34,6 +34,7 @@ src/
     ├── editor_endpoints.rs         # per-user file CRUD with git history
     ├── support.rs                  # support tickets and messages
     ├── attachments.rs              # file upload/download
+    ├── photos.rs                   # calculation photos: manage (user) + no-auth permalink (public); see docs/photo-attachments.md
     ├── notifications.rs            # list, unread-count, mark-read
     ├── templating_endpoints.rs     # templates and samples
     └── calc/
@@ -66,6 +67,7 @@ pub struct AppState {
 
 ```
 GET /health, POST /register, POST /login     ← public (no middleware)
+GET /public/photos/{token}                   ← public; the unguessable token IS the credential
 
 All other routes
   └── jwt_auth_middleware                    ← validates Bearer token, injects email into request extensions
@@ -162,6 +164,8 @@ use crate::exlogging::{log_event, LogLevel};
 log_event(LogLevel::Info,  "User registered",     Some(&user_email));
 log_event(LogLevel::Error, format!("Failed: {e}"), None::<&str>);
 ```
+
+**Secrets in URLs / file names get logged.** The `utils::filesystem` helpers (`safe_write*`, `safe_read`, ...) log every path they touch at DEBUG, and the `TraceLayer` in `main.rs` logs every request URI. If a value is a credential (for example a no-auth permalink token), never use it as a file name, and mask it in the request span (`photos::redact_photo_tokens`). Verify with `RUST_LOG=debug` and grep the output.
 
 ---
 

@@ -3,6 +3,7 @@ use api::v1::admin::{
     get_recent_visits_handler, get_user_license_handler, list_user_licenses_handler,
 };
 use axum::{
+    extract::DefaultBodyLimit,
     http::StatusCode,
     middleware::{from_fn_with_state, map_response},
     response::{IntoResponse, Response},
@@ -146,7 +147,12 @@ async fn main() -> tokio::io::Result<()> {
     let public_router = Router::new()
         .route("/health", get(api::v1::auth::health))
         .route("/register", post(api::v1::auth::register))
-        .route("/login", post(api::v1::auth::login));
+        .route("/login", post(api::v1::auth::login))
+        // Calculation photo permalinks: the unguessable token in the URL is the credential.
+        .route(
+            "/public/photos/{token}",
+            get(api::v1::photos::get_public_photo),
+        );
 
     // Define the API router with built-in error handling through Result returns
     let api_router = Router::new()
@@ -282,6 +288,17 @@ async fn main() -> tokio::io::Result<()> {
                 .route(
                     "/attachment_meta/{id}",
                     get(api::v1::attachments::get_att_metadata),
+                )
+                .route(
+                    "/calc-photos/{calculation_id}",
+                    get(api::v1::photos::list_photos)
+                        .post(api::v1::photos::upload_photo)
+                        // axum's 2 MiB default would reject phone photos
+                        .layer(DefaultBodyLimit::max(api::v1::photos::MAX_UPLOAD_BODY_BYTES)),
+                )
+                .route(
+                    "/calc-photos/{calculation_id}/{photo_id}",
+                    delete(api::v1::photos::delete_photo),
                 )
                 .route(
                     "/processors_bundle",
@@ -467,7 +484,18 @@ async fn main() -> tokio::io::Result<()> {
         // Add the static files service as a fallback before the SPA fallback
         .fallback_service(ServeDir::new("static").fallback(spa_fallback_service))
         .with_state(shared_state)
-        .layer(TraceLayer::new_for_http());
+        // Same span as tower-http's default (same target, so the `tower_http=warn` filter still
+        // applies), except photo permalink tokens are masked: the URL is the credential and
+        // must not reach the logs when an operator sets RUST_LOG=debug.
+        .layer(TraceLayer::new_for_http().make_span_with(|request: &axum::extract::Request| {
+            tracing::debug_span!(
+                target: "tower_http::trace::make_span",
+                "request",
+                method = %request.method(),
+                uri = %api::v1::photos::redact_photo_tokens(&request.uri().to_string()),
+                version = ?request.version(),
+            )
+        }));
 
     let port: u16 = env::var("PORT")
         .unwrap_or_else(|_| "8080".to_string())

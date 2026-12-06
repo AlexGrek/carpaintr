@@ -42,6 +42,12 @@ export const styles = {
     alignItems: "center",
     gap: "8px",
   },
+  stageHeader: {
+    // Same width as the stage content (sampleStage) so the header lines up with it.
+    margin: "0 auto 8px",
+    width: "100%",
+    maxWidth: "500pt",
+  },
   stageContent: {
     width: "100%",
     position: "relative",
@@ -114,6 +120,9 @@ const replaceUrlParam = (key, value) => {
  * - component: {React.ElementType} The component to render for the stage.
  * @param {number} [props.animationDelay=200] - The fade-out animation delay in ms.
  * @param {object} [props.initialState={}] - The initial shared state for all stages.
+ * @param {Function} [props.stageHeader] - Optional render function
+ *   `({ stageData, activeStageIndex, stageName }) => node`. Its result is shown between the
+ *   navigation bar and the stage content on every stage except the first.
  */
 function StageView({
   stages,
@@ -125,6 +134,7 @@ function StageView({
   onUndo,
   saveDocument,
   savePending = false,
+  stageHeader = null,
 }) {
   const [isFadingOut] = useState(false);
   const [localData, setStageDataState] = useState(initialState);
@@ -336,6 +346,16 @@ function StageView({
           );
         })}
       </nav>
+
+      {stageHeader && activeStageIndex > 0 && (
+        <div style={styles.stageHeader} data-testid="calc-stage-header-container">
+          {stageHeader({
+            stageData,
+            activeStageIndex,
+            stageName: stages[activeStageIndex]?.name,
+          })}
+        </div>
+      )}
 
       <main style={styles.stageContent}>
         <div

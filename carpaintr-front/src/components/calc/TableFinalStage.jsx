@@ -22,6 +22,7 @@ import NormRatesEditor from "./NormRatesEditor";
 import NormRatePicker from "./NormRatePicker";
 import { companyNormRates, setRateOverride } from "../../calc/normRates";
 import { localizedCategoryLabel } from "../../calc/workCategories";
+import { carTitleOf } from "../../calc/carTitle";
 import "./TableFinalStage.css";
 
 registerTranslations("ua", {
@@ -132,10 +133,7 @@ const TableFinalStage = ({
   const onCellEdit = useCallback((id, field, value) => setStageData(prev => editCell(prev, id, field, value)), [setStageData]);
   const onCellReset = useCallback((id, field) => setStageData(prev => resetCell(prev, id, field)), [setStageData]);
   const partCount = Object.keys(stageData.calculations ?? {}).length;
-  const carTitle =
-    [car.make, car.model].filter((v) => typeof v === "string" && v).join(" ") ||
-    str(car.bodyType ?? "") ||
-    str("Unknown");
+  const carTitle = carTitleOf(car, str);
   const carDetails = [
     car.make || car.model ? str(car.bodyType ?? "") : null,
     car.carClass ? `${str("Class")} ${car.carClass}` : null,

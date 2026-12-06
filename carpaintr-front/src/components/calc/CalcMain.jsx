@@ -3,6 +3,7 @@ import "./CarPaintEstimator.css";
 import "./calc_translations";
 import { patchDocument, resolveDocument } from "../../calc/calculationDocument";
 import { acknowledgeSaved, createSaveCoordinator, shouldRecordUndo } from "../../calc/calculationPersistence";
+import { legacyCalculationId } from "../../calc/calculationId";
 import { authFetch, handleAuthResponse } from "../../utils/authFetch";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Loader, Message, useToaster } from "rsuite";
@@ -14,6 +15,11 @@ import CarSelectStage from "./CarSelectStage";
 import ColorSelectStage from "./ColorSelectStage";
 import BodyPartsStage from "./BodyPartsStage";
 import TableFinalStage from "./TableFinalStage";
+import CalcStageHeader from "./CalcStageHeader";
+
+// Car + photos header above every tab except the first. StageView keeps rendering the same
+// element type in the same spot, so the header (and its photo state) survives tab switches.
+const renderStageHeader = ({ stageData }) => <CalcStageHeader stageData={stageData} />;
 
 const stages = [
   {
@@ -93,7 +99,9 @@ const CalcMain = () => {
   }, [document, isMainMenuStage]);
 
   const handleLoadData = useCallback((data) => {
-    const calculationId = data.calculationId ?? crypto.randomUUID();
+    // Photos are keyed by calculationId. Documents saved before that field existed get a stable
+    // id derived from their file name, so their photos are still there after reopening.
+    const calculationId = data.calculationId ?? legacyCalculationId(data) ?? crypto.randomUUID();
     owner.current = { epoch: owner.current.epoch + 1, calculationId };
     dispatch({ type: "load", data: { ...data, calculationId } });
     setIsMainMenuStage(false);
@@ -153,6 +161,7 @@ const CalcMain = () => {
       saveDocument={saveDocument}
       savePending={savePending}
       stages={stages}
+      stageHeader={renderStageHeader}
     />
   );
 };

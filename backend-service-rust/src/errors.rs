@@ -59,7 +59,13 @@ pub enum AppError {
     #[error("Internal server error: {0}")]
     InternalServerError(String),
     #[error("Bad request: {0}")]
-    BadRequest(String)
+    BadRequest(String),
+    #[error("Payload too large: {0}")]
+    PayloadTooLarge(String),
+    #[error("Unsupported media type: {0}")]
+    UnsupportedMediaType(String),
+    #[error("Conflict: {0}")]
+    Conflict(String),
 }
 
 // Implement the From trait for TransactionalFsError to AppError
@@ -107,6 +113,9 @@ impl IntoResponse for AppError {
             AppError::NotFound => StatusCode::NOT_FOUND,
             AppError::ConfigError(_) => StatusCode::INTERNAL_SERVER_ERROR,
             AppError::InvalidData(_) | AppError::BadRequest(_) => StatusCode::BAD_REQUEST,
+            AppError::PayloadTooLarge(_) => StatusCode::PAYLOAD_TOO_LARGE,
+            AppError::UnsupportedMediaType(_) => StatusCode::UNSUPPORTED_MEDIA_TYPE,
+            AppError::Conflict(_) => StatusCode::CONFLICT,
             AppError::MissingExtension(_) => StatusCode::INTERNAL_SERVER_ERROR, // Indicates a middleware setup issue
             _ => StatusCode::INTERNAL_SERVER_ERROR,
         };

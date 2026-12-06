@@ -9,3 +9,4 @@ pub mod support;
 pub mod editor_endpoints;
 pub mod attachments;
 pub mod templating_endpoints;
+pub mod photos;
