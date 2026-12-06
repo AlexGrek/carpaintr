@@ -14,3 +14,6 @@ backend-service-rust/application.log
 **/application.log
 .~lock*
 carpaintr-front/public/version.json
+
+# graphify-rs generated output
+graphify-rs-out/
