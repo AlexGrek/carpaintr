@@ -5,6 +5,7 @@ const SUPPORTED_LANGUAGES = ["en", "ua"];
 
 const TRANSLATIONS_BASIC = {
   ua: {
+    Undo: "Скасувати",
     "Document title: Dashboard": "Панель",
     "Document title: Calculation": "Розрахунок",
     "Document title: Data Editor": "Редактор даних",

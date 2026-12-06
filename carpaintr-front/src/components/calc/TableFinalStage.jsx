@@ -7,7 +7,7 @@ import BottomStickyLayout from "../layout/BottomStickyLayout";
 import SegmentedControl from "../layout/SegmentedControl";
 import { EvaluationResultsTable } from "./EvaluationResultsTable";
 import PrintCalculationDrawer from "../PrintCalculationDrawer";
-import { Car, CircleAlert, Printer, Save, Shapes } from "lucide-react";
+import { Car, CircleAlert, Printer, RotateCcw, Save, Shapes, Undo2 } from "lucide-react";
 
 import { getOrFetchCompanyInfo } from "../../utils/authFetch";
 import { useLocale, registerTranslations } from "../../localization/LocaleContext";
@@ -31,6 +31,8 @@ registerTranslations("ua", {
   Order: "Замовлення",
   Color: "Колір",
   "Set it in Cabinet": "Задати в кабінеті",
+  "Reset edits": "Скинути зміни",
+  "Order №": "Замовлення №",
 
 });
 
@@ -43,20 +45,20 @@ const toTestIdSlug = (value) =>
 
 const formatMoney = value => value == null || value === '' ? '' : Number(String(value).replace(',', '.')).toFixed(2);
 
-const TableCard = ({ testId, title, icon, total, currency, children }) => (
+const TableCard = ({ testId, title, icon, rate, total, children }) => (
   <section
     className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
     data-testid={testId}
   >
-    <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-slate-100 px-4 py-2.5">
       {icon}
-      <h4 className="cfs-card-title min-w-0 flex-1">{title}</h4>
-      <div className="shrink-0 text-right text-sm font-semibold tabular-nums text-slate-900">
-        {formatMoney(total)}{" "}
-        <span className="text-xs font-medium text-slate-400">{currency}</span>
+      <h4 className="cfs-card-title min-w-0 flex-[1_1_9rem]">{title}</h4>
+      <div className="ml-auto flex shrink-0 items-center gap-2">
+        {rate}
+        <div className="text-right text-sm font-semibold tabular-nums text-slate-900">{total}</div>
       </div>
     </div>
-    <div className="overflow-x-auto px-2 pb-3 pt-1 sm:px-3">{children}</div>
+    <div className="px-2 pb-3 pt-2 sm:px-3">{children}</div>
   </section>
 );
 
@@ -171,6 +173,10 @@ const TableFinalStage = ({
     { value: MODE_BY_CATEGORY, label: str("By category"), testId: "calc-final-mode-by-category" },
   ];
 
+  const hasEdits = [stageData.cellOverrides, stageData.cellDrafts].some((map) =>
+    Object.values(map ?? {}).some((fields) => Object.keys(fields ?? {}).length > 0));
+  const currencyTag = currency && <span className="ml-1 text-xs font-medium text-slate-400">{currency}</span>;
+
   return (
     <div style={styles.sampleStage}>
       <div
@@ -214,58 +220,85 @@ const TableFinalStage = ({
             </HStack>
           }
         >
-          <div className="flex w-full flex-col gap-4 text-left">
+          <div className="flex w-full flex-col gap-3 text-left">
             <NotifyMessage text={n} />
             {invalid && <NotifyMessage text={str('Fix invalid cells before generating a document')} />}
-            <div className="flex gap-2 flex-wrap">{onUndo && <Button onClick={onUndo} data-testid="calc-undo">{str('Undo last change')}</Button>}
-            <Button data-testid="calc-reset-all-cells" onClick={() => setStageData(prev => ({ ...prev, cellOverrides: {}, cellDrafts: {} }))}>{str('Reset all edited cells')}</Button></div>
 
             <div
-              className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm"
+              className="rounded-2xl border border-slate-200 bg-white shadow-sm"
               data-testid="calc-final-summary"
             >
-              <div className="flex min-w-0 flex-1 items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                  <Car size={22} />
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                    <Car size={22} />
+                  </div>
+                  <div className="min-w-0 leading-tight">
+                    <div className="truncate text-base font-semibold text-slate-900 first-letter:uppercase">
+                      {carTitle}
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+                      {carDetails.map((detail) => (
+                        <span
+                          key={detail}
+                          className="inline-block rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600 first-letter:uppercase"
+                        >
+                          {detail}
+                        </span>
+                      ))}
+                      {paint.color && (
+                        <span className="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600">
+                          {str("Color")}: {paint.color}
+                        </span>
+                      )}
+                    </div>
+                  </div>
                 </div>
-                <div className="min-w-0 leading-tight">
-                  <div className="truncate text-base font-semibold text-slate-900 first-letter:uppercase">
-                    {carTitle}
+                <div className="ml-auto text-right leading-tight">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    {str("Total")}
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
-                    {carDetails.map((detail) => (
-                      <span
-                        key={detail}
-                        className="inline-block rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600 first-letter:uppercase"
-                      >
-                        {detail}
-                      </span>
-                    ))}
-                    {paint.color && (
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600">
-                        {str("Color")}: {paint.color}
-                      </span>
-                    )}
+                  <div
+                    className="text-2xl font-bold tabular-nums text-slate-900"
+                    data-testid="calc-final-grand-total"
+                  >
+                    <CalculationCell appearance="total" format={formatMoney}
+                      entity={{ id: GRAND_TOTAL_ID, _overrides: Object.keys(stageData.cellOverrides?.[GRAND_TOTAL_ID] ?? {}) }} field="total" value={grandTotal}
+                      drafts={stageData.cellDrafts} onEdit={onCellEdit} onReset={onCellReset} testId="calc-grand-total-input" label="Total" />
+                    <span className="ml-1 text-sm font-medium text-slate-500">{currency}</span>
                   </div>
+                  {stageData.cellOverrides?.[GRAND_TOTAL_ID]?.total && <div className="text-xs text-slate-400">
+                    {str('Calculated total')}: {formatMoney(stageData.computedGrandTotal)} {currency}
+                  </div>}
                 </div>
               </div>
-              <div className="ml-auto text-right leading-tight">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  {str("Total")}
-                </div>
-                <div
-                  className="text-2xl font-bold tabular-nums text-slate-900"
-                  data-testid="calc-final-grand-total"
-                >
-                  <CalculationCell entity={{ id: GRAND_TOTAL_ID, _overrides: Object.keys(stageData.cellOverrides?.[GRAND_TOTAL_ID] ?? {}) }} field="total" value={grandTotal}
-                    drafts={stageData.cellDrafts} onEdit={onCellEdit} onReset={onCellReset} testId="calc-grand-total-input" label="Total" />
-                  <span>{formatMoney(grandTotal)}</span>{" "}
-                  <span className="text-sm font-medium text-slate-500">{currency}</span>
-                </div>
-                <div className="text-xs text-slate-400">
-                  {str("Selected Parts")}: {partCount}
-                  {stageData.cellOverrides?.[GRAND_TOTAL_ID]?.total && <div>{str('Calculated total')}: {formatMoney(stageData.computedGrandTotal)} {currency}</div>}
-                </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 px-4 py-2.5 text-xs text-slate-500">
+                <label className="flex items-center gap-2">
+                  <span className="whitespace-nowrap">{str("Order №")}</span>
+                  <Input
+                    size="sm"
+                    onChange={setOrderNumber}
+                    value={orderNumber}
+                    aria-label={str("Order number")}
+                    style={{ width: 96 }}
+                    data-testid="calc-final-order-number-input"
+                  />
+                </label>
+                <label className="flex items-center gap-2">
+                  <span className="whitespace-nowrap"><Trans>Order date</Trans></span>
+                  <DatePicker
+                    size="sm"
+                    format="dd.MM.yyyy"
+                    oneTap
+                    cleanable={false}
+                    value={orderDate}
+                    onChange={setOrderDate}
+                    placeholder={str("Select date")}
+                    style={{ width: 140 }}
+                    data-testid="calc-final-order-date-input"
+                  />
+                </label>
+                <span className="ml-auto whitespace-nowrap">{str("Selected Parts")}: {partCount}</span>
               </div>
             </div>
 
@@ -290,45 +323,23 @@ const TableFinalStage = ({
               </div>
             )}
 
-            <div className="rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm">
-              <div className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                {str("Order")}
-              </div>
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <label className="flex min-w-0 flex-1 flex-col gap-1.5">
-                  <span className="text-xs font-medium text-slate-600">
-                    <Trans>Order number</Trans>
-                  </span>
-                  <Input
-                    onChange={setOrderNumber}
-                    value={orderNumber}
-                    data-testid="calc-final-order-number-input"
-                  />
-                </label>
-                <label className="flex min-w-0 flex-1 flex-col gap-1.5">
-                  <span className="text-xs font-medium text-slate-600">
-                    <Trans>Order date</Trans>
-                  </span>
-                  <DatePicker
-                    format="dd.MM.yyyy"
-                    oneTap
-                    block
-                    value={orderDate}
-                    onChange={setOrderDate}
-                    placeholder={str("Select date")}
-                    data-testid="calc-final-order-date-input"
-                  />
-                </label>
-              </div>
-            </div>
-
-            <NormRatesEditor currencyEditable value={stageData.normRates} testId="calc-norm-rates"
+            <NormRatesEditor collapsible currencyEditable value={stageData.normRates} testId="calc-norm-rates"
               onChange={(normRates) => setStageData((prev) => ({
                 ...prev, normRates,
               }))} />
-            <div data-testid="calc-final-tables-panel">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
-                <div className="text-lg font-semibold text-slate-900">{str("Tables")}</div>
+
+            <div data-testid="calc-final-tables-panel" className="mt-2">
+              <div className="mb-3 flex flex-wrap items-center gap-2 px-1">
+                <div className="mr-auto text-lg font-semibold text-slate-900">{str("Tables")}</div>
+                {onUndo && <button type="button" className="calc-toolbar-btn" onClick={onUndo}
+                  title={str('Undo last change')} aria-label={str('Undo last change')} data-testid="calc-undo">
+                  <Undo2 size={15} /><span className="calc-toolbar-label">{str("Undo")}</span>
+                </button>}
+                {hasEdits && <button type="button" className="calc-toolbar-btn"
+                  onClick={() => setStageData(prev => ({ ...prev, cellOverrides: {}, cellDrafts: {} }))}
+                  title={str('Reset all edited cells')} aria-label={str('Reset all edited cells')} data-testid="calc-reset-all-cells">
+                  <RotateCcw size={15} /><span className="calc-toolbar-label">{str("Reset edits")}</span>
+                </button>}
                 <SegmentedControl
                   testId="calc-final-mode-switch"
                   ariaLabel={str("Tables")}
@@ -351,8 +362,7 @@ const TableFinalStage = ({
                         testId={`calc-final-category-${category}`}
                         title={localizedCategoryLabel(category, str)}
                         icon={<Shapes size={16} className="shrink-0 text-slate-400" />}
-                        total={categoryTables[category]?.total}
-                        currency={currency}
+                        total={<>{formatMoney(categoryTables[category]?.total)}{currencyTag}</>}
                       >
                         <EvaluationResultsTable
                           data={[visibleCategoryTables[category]]}
@@ -379,22 +389,24 @@ const TableFinalStage = ({
                         <TableCard
                           key={key}
                           testId={`calc-final-table-${toTestIdSlug(key)}`}
-                          title={<CalculationCell entity={collapsedTable ?? { id: partScopeId(key) }} field="name" value={collapsedTable?.name ?? key}
+                          title={<CalculationCell appearance="title" entity={collapsedTable ?? { id: partScopeId(key) }} field="name" value={collapsedTable?.name ?? key}
                             drafts={stageData.cellDrafts} onEdit={onCellEdit} onReset={onCellReset} label="Part" />}
-                          total={collapsedTable?.total}
-                          currency={currency}
-                        >
-                          {!collapseTables && <div className="mb-3 flex items-center gap-2 text-sm">{str('Total')}
-                            <CalculationCell entity={collapsedTable} field="total" value={collapsedTable?.total} drafts={stageData.cellDrafts} onEdit={onCellEdit} onReset={onCellReset} label="Total" />
-                            {collapsedTable?._overrides?.includes('total') && <span>{str('Calculated total')}: {formatMoney(collapsedTable.computedTotal)} {currency}</span>}
-                          </div>}
-                          <NormRatePicker rates={stageData.normRates}
+                          rate={<NormRatePicker compact rates={stageData.normRates}
                             value={stageData.normRateOverrides?.[key]?.rateId}
                             label="Part labor rate" testId={`calc-part-rate-${key}`}
                             onChange={(id) => setStageData((prev) => {
                               const normRateOverrides = setRateOverride(prev.normRateOverrides, key, null, id);
                               return { ...prev, normRateOverrides };
-                            })} />
+                            })} />}
+                          total={collapsedTable ? <>
+                            <CalculationCell appearance="total" format={formatMoney} entity={collapsedTable} field="total" value={collapsedTable.total}
+                              drafts={stageData.cellDrafts} onEdit={onCellEdit} onReset={onCellReset} label="Total" />
+                            {currencyTag}
+                            {collapsedTable._overrides?.includes('total') && <div className="text-[11px] font-normal text-slate-400">
+                              {str('Calculated total')}: {formatMoney(collapsedTable.computedTotal)}
+                            </div>}
+                          </> : null}
+                        >
                           <EvaluationResultsTable
                             normRates={stageData.normRates}
                             tableRateOverrides={stageData.normRateOverrides?.[key]?.tables}

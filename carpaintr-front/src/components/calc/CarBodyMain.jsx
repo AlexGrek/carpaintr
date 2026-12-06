@@ -5,7 +5,7 @@ import { Message, Drawer, Modal, Button, Loader } from 'rsuite';
 import { useMediaQuery } from 'react-responsive';
 import {
     Check, X, Trash2, Bug, ChevronRight, Car, Settings2, SlidersHorizontal, MousePointerClick,
-    Gauge, Wrench, CircleAlert, LoaderCircle, TriangleAlert, Braces,
+    Gauge, Wrench, CircleAlert, LoaderCircle, TriangleAlert, Braces, Undo2, RefreshCw, RotateCcw,
 } from 'lucide-react';
 import { useLocale, registerTranslations } from '../../localization/LocaleContext';
 import { authFetch, getOrFetchCompanyInfo } from '../../utils/authFetch';
@@ -30,6 +30,11 @@ import { stripExt } from '../../utils/utils';
 import { getCarModelImage } from '../../utils/carModelImages';
 import CarModelImage from '../CarModelImage';
 import './CarBodyMain.css';
+
+registerTranslations("ua", {
+    "Removed": "Видалені",
+    "Refresh": "Оновити",
+});
 
 registerTranslations("en", {
     "Selected Parts": "Selected Parts",
@@ -644,6 +649,12 @@ const CarBodyMain = ({
         });
     }, [generateInitialGrid, mapVisual]);
 
+    const refreshDefaults = () => {
+        setStageData(prev => ({ ...prev, processorSnapshot: null, processorFiles: {}, sourceSnapshot: {}, pricingSnapshot: null, processing: Object.fromEntries(selectedItems.map(item => [item.name, { status: 'refreshing' }])) }));
+        setProcessorFiles({}); setRefreshToken(token => token + 1);
+    };
+    const removedParts = Object.entries(stageData.inactiveParts ?? {}).filter(([name]) => !selectedItems.some(item => item.name === name));
+
     const damageMode = editedPart?.damageLevelMode || 'simple';
     const showDamageSection = editedPart && editedPart.action !== 'replace' && editedPart.action !== 'mount';
 
@@ -652,14 +663,7 @@ const CarBodyMain = ({
             className={`w-full text-left ${className}`}
             style={{ ...style, maxWidth: '900px', margin: '0 auto', width: '100%' }}
         >
-            <Button data-testid="calc-refresh-defaults" onClick={() => {
-              setStageData(prev => ({ ...prev, processorSnapshot: null, processorFiles: {}, sourceSnapshot: {}, pricingSnapshot: null, processing: Object.fromEntries(selectedItems.map(item => [item.name, { status: 'refreshing' }])) }));
-              setProcessorFiles({}); setRefreshToken(token => token + 1);
-            }}>{str('Refresh calculation defaults')}</Button>
             {errors.map((error, index) => <Message type="warning" key={index}>{error.context}: {error.message}</Message>)}
-            {Object.entries(stageData.inactiveParts ?? {}).filter(([name]) => !selectedItems.some(item => item.name === name)).map(([name, part]) =>
-              <Button key={name} size="xs" data-testid={`calc-restore-part-${name}`} onClick={() => onChange([...selectedItems, part])}>{str('Restore row')}: {name}</Button>)}
-            {onUndo && <Button onClick={onUndo} data-testid="calc-undo">{str('Undo last change')}</Button>}
             {Object.entries(stageData.processing ?? {}).filter(([, state]) => state.status === 'error').map(([name, state]) => <Message key={name} type="warning" data-testid={`calc-processing-error-${name}`}>{name}: {state.errors?.map(error => error.detail).join('; ')}</Message>)}
             <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3">
@@ -769,6 +773,16 @@ const CarBodyMain = ({
                                 {selectedItems.length}
                             </span>
                         </div>
+                        <div className="ml-auto flex items-center gap-1.5">
+                            {onUndo && <button type="button" className="calc-toolbar-btn" onClick={onUndo}
+                                title={str('Undo last change')} aria-label={str('Undo last change')} data-testid="calc-undo">
+                                <Undo2 size={15} /><span className="calc-toolbar-label">{str('Undo')}</span>
+                            </button>}
+                            {selectedItems.length > 0 && <button type="button" className="calc-toolbar-btn" onClick={refreshDefaults}
+                                title={str('Refresh calculation defaults')} aria-label={str('Refresh calculation defaults')} data-testid="calc-refresh-defaults">
+                                <RefreshCw size={15} /><span className="calc-toolbar-label">{str('Refresh')}</span>
+                            </button>}
+                        </div>
                         {selectedItems.length > 0 && (
                             <div className="text-right leading-tight">
                                 <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -785,6 +799,17 @@ const CarBodyMain = ({
                         )}
                     </div>
 
+                    {removedParts.length > 0 && (
+                        <div className="mb-3 flex flex-wrap items-center gap-1.5 px-1 text-xs text-slate-500" data-testid="calc-removed-parts">
+                            <span>{str('Removed')}:</span>
+                            {removedParts.map(([name, part]) => (
+                                <button key={name} type="button" className="calc-chip-btn" onClick={() => onChange([...selectedItems, part])}
+                                    title={`${str('Restore row')}: ${name}`} data-testid={`calc-restore-part-${name}`}>
+                                    {name}<RotateCcw size={12} />
+                                </button>
+                            ))}
+                        </div>
+                    )}
                     {selectedItems.length === 0 ? (
                         <div
                             className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center"
@@ -843,8 +868,8 @@ const CarBodyMain = ({
                                                 />
                                                 <div className="min-w-0 flex-1">
                                                     <div className="break-words text-sm font-semibold leading-snug text-slate-900">
-                                                        <div onClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
-                                                          <CalculationCell entity={{ id: partScopeId(item.name), _overrides: stageData.totalTables?.[item.name]?._overrides }} field="name" value={stageData.totalTables?.[item.name]?.name ?? item.name} drafts={stageData.cellDrafts} onEdit={onCellEdit} onReset={onCellReset} label="Part" />
+                                                        <div className="inline-block max-w-full" onClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
+                                                          <CalculationCell appearance="title" entity={{ id: partScopeId(item.name), _overrides: stageData.totalTables?.[item.name]?._overrides }} field="name" value={stageData.totalTables?.[item.name]?.name ?? item.name} drafts={stageData.cellDrafts} onEdit={onCellEdit} onReset={onCellReset} label="Part" />
                                                         </div>
                                                     </div>
                                                     <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
@@ -920,14 +945,18 @@ const CarBodyMain = ({
                                         </div>
 
                                         {!isCollapsed && (
-                                            <div className="overflow-x-auto border-t border-slate-100 bg-slate-50/70 px-3 py-3 sm:px-4">
-                                                {setNormRateOverrides && <NormRatePicker
-                                                    rates={normRates}
-                                                    value={normRateOverrides?.[item.name]?.rateId}
-                                                    onChange={(id) => setNormRateOverrides(prev => setRateOverride(prev, item.name, null, id))}
-                                                    label="Part labor rate"
-                                                    testId={`calc-part-rate-${item.name}`}
-                                                />}
+                                            <div className="border-t border-slate-100 bg-slate-50/70 px-2 py-3 sm:px-4">
+                                                {setNormRateOverrides && normRates && <div className="mb-2 flex items-center justify-end gap-2 text-xs text-slate-500">
+                                                    <span>{str('Part labor rate')}</span>
+                                                    <NormRatePicker
+                                                        compact
+                                                        rates={normRates}
+                                                        value={normRateOverrides?.[item.name]?.rateId}
+                                                        onChange={(id) => setNormRateOverrides(prev => setRateOverride(prev, item.name, null, id))}
+                                                        label="Part labor rate"
+                                                        testId={`calc-part-rate-${item.name}`}
+                                                    />
+                                                </div>}
                                                 {fetchError ? (
                                                     <div>
                                                         <Message type="error" showIcon style={{ marginBottom: '6px' }}>
