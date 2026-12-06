@@ -17,3 +17,6 @@ carpaintr-front/public/version.json
 
 # graphify-rs generated output
 graphify-rs-out/
+
+# Claude Code local (per-user) settings
+.claude/settings.local.json
