@@ -18,4 +18,7 @@ echo "  to:   ${TARGET}/"
 
 rsync -avu "${SOURCE}/" "${TARGET}/"
 
+# Same as entrypoint.sh: delete files that were removed from data/common.
+bash "${ROOT_DIR}/prune-removed-data.sh" "${ROOT_DIR}/data/common-removed.txt" "${SOURCE}" "${TARGET}"
+
 echo "Done. Dev backend reads DATA_DIR_PATH=data → backend-service-rust/data/"

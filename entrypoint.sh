@@ -57,6 +57,10 @@ else
   else
     echo "Warning: Initial data sync operation encountered issues. Check logs above for details."
   fi
+
+  # rsync never deletes, so files dropped from the bundled catalog are removed
+  # here from the volume according to data/common-removed.txt.
+  /prune-removed-data.sh "/var/initialdata/common-removed.txt" "${INITIAL_DATA}" "${TARGET}"
 fi
 
 echo "--------------------------------------------------"

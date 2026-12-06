@@ -2,4 +2,5 @@
 !.gitignore
 !common/
 !common/**
+!common-removed.txt
 .DS_Store

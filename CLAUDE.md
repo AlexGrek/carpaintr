@@ -616,3 +616,5 @@ Local dev / test scripts (`task dev`, `task itests`, `scripts/*.sh`) additionall
 ## Deployment
 
 Multi-stage Docker build: Node builds frontend → Rust compiles backend with static files → Debian slim runtime. The runtime image also bundles a precompiled `autolab-cli` binary at `/usr/local/bin/autolab` (see [Autolab CLI](#autolab-cli-autolab-cli)). Deployed to k3s via Helm chart (`autolab-chart/`).
+
+**Removing catalog files:** the startup sync of `data/common` onto the volume never deletes. When you delete a file from `data/common`, add its path to `data/common-removed.txt` in the same commit, or it stays live on every deployed volume. See [Bundled Catalog Sync](docs/deployment.md#bundled-catalog-sync-datacommon).

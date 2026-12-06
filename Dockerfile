@@ -57,6 +57,7 @@ COPY --from=autolab-cli-builder /build/dist/autolab /usr/local/bin/autolab
 RUN chmod +x /usr/local/bin/autolab
 COPY data/ /var/initialdata
 COPY entrypoint.sh /entrypoint.sh
+COPY prune-removed-data.sh /prune-removed-data.sh
 
 # Set the binary as the entrypoint for better container behavior
 ENTRYPOINT ["/entrypoint.sh"]

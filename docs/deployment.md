@@ -353,6 +353,21 @@ backup:
   storageClassName: "standard"
 ```
 
+### Bundled Catalog Sync (`data/common`)
+
+The image bundles `data/` at `/var/initialdata`. On every start, `entrypoint.sh`
+syncs `/var/initialdata/common` into `${DATA_DIR_PATH}/common` on the volume with
+`rsync -avu`. That only adds new files and updates older ones: it never deletes,
+so manual changes on the volume survive a redeploy.
+
+Because of that, **deleting a file from `data/common` does not delete it from
+deployed volumes**. A removed processor would keep running. To remove a file,
+also add its path (relative to `data/common/`) to `data/common-removed.txt` in
+the same commit. `prune-removed-data.sh` deletes listed files from the volume
+after the sync on every container start, and from the local copy on
+`task dev-data`. Entries whose file is back in `data/common` are ignored, and
+unsafe paths (`..`, absolute) are refused. Errors never block startup.
+
 ### Ingress Configuration
 
 **Traefik (default):**
