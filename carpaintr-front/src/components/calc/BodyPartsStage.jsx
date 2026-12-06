@@ -203,26 +203,27 @@ const BodyPartsStage = ({
             </div>
           }
         >
-          <VStack spacing={3} style={{ minWidth: "12em" }}>
+          <VStack spacing={2} style={{ minWidth: "12em" }}>
             <div
-              className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left shadow-sm"
+              className="grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-left shadow-sm"
               data-testid="calc-repair-quality-picker"
             >
-              <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                <Sparkles size={14} />
+              <span className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                <Sparkles size={14} className="text-slate-400" />
                 {str("Repair quality")}
-              </div>
+              </span>
               <SelectPicker
                 data={qualityPickerData}
                 value={repairQuality || null}
                 onChange={(value) => setRepairQuality(value ?? "")}
                 cleanable={false}
                 searchable={false}
+                size="sm"
                 block
                 data-testid="calc-repair-quality-select"
               />
             </div>
-            <NormRatesEditor currencyEditable value={normRates} onChange={setNormRates} testId="calc-norm-rates" />
+            <NormRatesEditor collapsible currencyEditable value={normRates} onChange={setNormRates} testId="calc-norm-rates" />
             <CarBodyMain
               normRates={normRates}
               normRateOverrides={normRateOverrides}

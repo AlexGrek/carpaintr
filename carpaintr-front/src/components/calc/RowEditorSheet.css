@@ -1,0 +1,14 @@
+/* Row sheet. */
+.calc-row-sheet.rs-drawer-bottom {
+  --rs-drawer-block-size: min(85dvh, 640px);
+  border-radius: 16px 16px 0 0;
+  overflow: hidden;
+}
+
+.calc-row-sheet .rs-drawer-header {
+  padding: 14px 16px;
+}
+
+.calc-row-sheet .calc-row-sheet-body {
+  padding: 16px;
+}

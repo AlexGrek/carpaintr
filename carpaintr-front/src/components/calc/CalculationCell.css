@@ -1,0 +1,250 @@
+/* Spreadsheet-style cell: reads as plain table text until hovered/focused. */
+.calc-cell-wrap {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.calc-cell {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+.calc-cell-wrap--num .calc-cell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-cell:hover {
+  box-shadow: inset 0 0 0 1px #cbd5e1;
+}
+
+.calc-cell:focus {
+  outline: none;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #3b82f6;
+}
+
+/* Title appearance: input overlaid on a hidden mirror of its text, so the
+   pair sizes to content (capped at the container width). */
+.calc-cell-wrap--title {
+  display: inline-grid;
+  max-width: 100%;
+  margin-left: -6px;
+  vertical-align: middle;
+}
+
+.calc-cell-wrap--title.calc-cell-wrap--num {
+  margin-left: 0;
+  margin-right: -6px;
+}
+
+.calc-cell-wrap--title > .calc-cell,
+.calc-cell-mirror {
+  grid-area: 1 / 1;
+  min-width: 0;
+  padding: 2px 6px;
+  font: inherit;
+}
+
+.calc-cell-mirror {
+  visibility: hidden;
+  overflow: hidden;
+  white-space: pre;
+  min-width: 3ch;
+}
+
+.calc-cell-wrap--title[data-state] .calc-cell-mirror {
+  padding-right: 20px;
+}
+
+.calc-cell-wrap--title.calc-cell-wrap--num[data-state] .calc-cell-mirror {
+  padding-right: 6px;
+  padding-left: 20px;
+}
+
+/* Edited: amber corner marker. */
+.calc-cell-wrap[data-state="edited"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-top: 7px solid #f59e0b;
+  border-left: 7px solid transparent;
+  border-top-right-radius: 6px;
+  pointer-events: none;
+}
+
+/* Invalid: red tint + underline. */
+.calc-cell-wrap[data-state="invalid"] .calc-cell {
+  background: #fef2f2;
+  box-shadow: inset 0 -2px 0 #dc2626;
+  color: #b91c1c;
+}
+
+.calc-cell-wrap[data-state="invalid"] .calc-cell:focus {
+  box-shadow: inset 0 0 0 2px #dc2626;
+}
+
+/* Reset button lives inside the cell padding so it never shifts the layout. */
+.calc-cell-reset {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #d97706;
+  font-size: 12px;
+  line-height: 1;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.calc-cell-reset:hover {
+  background: #fef3c7;
+}
+
+.calc-cell-reset:focus-visible {
+  outline: 2px solid #3b82f6;
+}
+
+.calc-cell-wrap--num .calc-cell-reset {
+  right: auto;
+  left: 2px;
+}
+
+.calc-cell-wrap[data-state] .calc-cell {
+  padding-right: 20px;
+}
+
+.calc-cell-wrap--num[data-state] .calc-cell {
+  padding-right: 6px;
+  padding-left: 20px;
+}
+
+/* Field appearance (row sheet). */
+.calc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.calc-field-label {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.calc-field-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.calc-field-row .calc-cell-reset {
+  position: static;
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+  transform: none;
+}
+
+.calc-field[data-state="edited"] .rs-input {
+  border-color: #f59e0b;
+}
+
+.calc-field[data-state="invalid"] .rs-input {
+  border-color: #dc2626;
+}
+
+.calc-field-error {
+  color: #dc2626;
+  font-size: 12px;
+}
+
+/* Total appearance: formatted read-out, click to override. */
+.calc-total-display {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 -6px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: text;
+}
+
+.calc-total-display:hover {
+  box-shadow: inset 0 0 0 1px #cbd5e1;
+}
+
+.calc-total-display:focus-visible {
+  outline: 2px solid #3b82f6;
+}
+
+.calc-total-pencil {
+  flex-shrink: 0;
+  color: #cbd5e1;
+  order: -1;
+}
+
+.calc-total-display:hover .calc-total-pencil {
+  color: #64748b;
+}
+
+.calc-total-display[data-state="edited"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-top: 7px solid #f59e0b;
+  border-left: 7px solid transparent;
+  border-top-right-radius: 6px;
+}
+
+.calc-total-display[data-state="invalid"] {
+  background: #fef2f2;
+  box-shadow: inset 0 -2px 0 #dc2626;
+  color: #b91c1c;
+}
+
+.calc-total-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+}
+
+.calc-total-wrap .calc-cell-reset {
+  position: static;
+  transform: none;
+}

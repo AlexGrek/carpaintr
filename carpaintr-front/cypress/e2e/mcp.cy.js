@@ -78,7 +78,7 @@ describe('MCP connections and saved PDFs', () => {
             expect(appUrl.pathname).to.eq('/app/calc2');
             expect(appUrl.searchParams.get('stage')).to.eq('tableStage');
             cy.visit(appUrl.pathname + appUrl.search);
-            cy.getByTestId(`calc-cell-${row.id}-sum`).scrollIntoView().clear().type('606,06').blur();
+            cy.editCalcCell(row.id, 'sum', '606,06');
             cy.intercept('POST', '**/calculationstore').as('crossClientSave');
             cy.getByTestId('calc-final-stage-save-button').click();
             cy.wait('@crossClientSave').its('response.statusCode').should('eq', 200);

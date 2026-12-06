@@ -294,3 +294,55 @@ Cypress.Commands.add("setCollapseTables", (checked) => {
     "true",
   );
 });
+
+// --- Calc2 calculation tables -------------------------------------------
+// Editable cells are laid out differently per viewport: the desktop grid
+// exposes an input per cell, while mobile rows, desktop row options (⋯) and
+// headline totals open an editor first. Every such opener is tagged
+// `data-sheet-for="<entity id>"`, so these helpers work at any width.
+const calcCellSelector = (id, field, testId) => `[data-testid="${testId ?? `calc-cell-${id}-${field}`}"]`;
+
+Cypress.Commands.add("closeCalcRowSheet", () => {
+  cy.get("body").then(($body) => {
+    if ($body.find('[data-testid="calc-row-sheet-done"]').length) {
+      cy.getByTestId("calc-row-sheet-done").click();
+      cy.get('[data-testid="calc-row-sheet"]').should("not.exist");
+    }
+  });
+});
+
+Cypress.Commands.add("withCalcCell", (id, field, fn, { testId } = {}) => {
+  const selector = calcCellSelector(id, field, testId);
+  // Wait for the table to render (input or opener) before choosing a path.
+  cy.get(`${selector}, [data-sheet-for="${id}"]`).should("exist");
+  cy.get("body").then(($body) => {
+    if (!$body.find(selector).length) {
+      cy.get(`[data-sheet-for="${id}"]`).first().scrollIntoView().click();
+    }
+  });
+  cy.get(selector).scrollIntoView();
+  fn(selector);
+  cy.closeCalcRowSheet();
+});
+
+Cypress.Commands.add("editCalcCell", (id, field, value, options = {}) => {
+  cy.withCalcCell(id, field, (selector) => {
+    cy.get(selector).clear().type(value);
+    cy.get("body").then(($body) => {
+      if ($body.find(selector).length) cy.get(selector).blur();
+    });
+  }, options);
+});
+
+Cypress.Commands.add("expectCalcCell", (id, field, expected, options = {}) => {
+  cy.withCalcCell(id, field, (selector) => {
+    cy.get(selector).should("have.value", expected);
+  }, options);
+});
+
+// The labor-rate editor starts collapsed on every calc stage.
+Cypress.Commands.add("openNormRates", (testId = "calc-norm-rates") => {
+  cy.get(`[data-testid="${testId}-toggle"]:visible`).first().then(($toggle) => {
+    if ($toggle.attr("aria-expanded") !== "true") cy.wrap($toggle).click();
+  });
+});
