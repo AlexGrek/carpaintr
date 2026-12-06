@@ -221,7 +221,7 @@ const VinDecoderPanel = ({
           media={
             catalogMake && (
               <img
-                src={`/brands/${catalogMake}.jpg`}
+                src={`/brands/${catalogMake}.webp`}
                 alt=""
                 className="h-7 w-7 shrink-0 rounded-md object-contain ring-1 ring-slate-200"
               />

@@ -364,7 +364,7 @@ const VehicleSelect = React.memo(
                   items={makes.map((make) => ({
                     value: make,
                     label: formatModelName(make),
-                    image: `/brands/${make}.jpg`,
+                    image: `/brands/${make}.webp`,
                   }))}
                   onSelect={handleMakeSelect}
                   value={selectedMake}
