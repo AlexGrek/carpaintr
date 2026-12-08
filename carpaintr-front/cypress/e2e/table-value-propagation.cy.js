@@ -7,8 +7,8 @@
  * reacts to a real data change, not just to code that *should* propagate it.
  *
  * Strategy: upload a one-row per-user override of "Арматурные работы.csv"
- * (the only norm-hours table currently shipped in common/, see
- * docs/missing_tables.md) for a single, fully-known (class, body, part)
+ * (the only shipped norm-hours table with non-zero values; the others are
+ * all-zero placeholders) for a single, fully-known (class, body, part)
  * combination — B / СЕДАН / Бампер задній — with distinctive test values.
  * Run the calc wizard against a fixed part + repair action, read the
  * generated document payload, and check the resulting rows carry exactly
