@@ -1,0 +1,54 @@
+# Saab Car Catalog
+"900":
+  body: ["hatchback", "sedan", "convertible"]
+  class: "mid-size"
+  gen: ["1978-1993", "1993-1998"]
+  is_suv: false
+  estimated_price: 6000
+  euro_class: "D"
+  euro_body_types: ["hatchback 3 doors", "hatchback 5 doors", "sedan"]
+
+"9 3":
+  body: ["sedan", "wagon", "liftback", "convertible"]
+  class: "mid premium"
+  gen: ["1998-2002", "2002-2011"]
+  is_suv: false
+  estimated_price: 8000
+  euro_class: "D"
+  euro_body_types: ["sedan", "wagon", "liftback"]
+
+"9000":
+  body: ["liftback", "sedan"]
+  class: "executive"
+  gen: ["1984-1998"]
+  is_suv: false
+  estimated_price: 5000
+  euro_class: "E"
+  euro_body_types: ["liftback", "sedan"]
+
+"9 5":
+  body: ["sedan", "wagon"]
+  class: "executive"
+  gen: ["1997-2010", "2010-2011"]
+  is_suv: false
+  estimated_price: 9000
+  euro_class: "E"
+  euro_body_types: ["sedan", "wagon"]
+
+"9 4X":
+  body: ["suv"]
+  class: "mid-size luxury suv"
+  gen: ["2011"]
+  is_suv: true
+  estimated_price: 15000
+  euro_class: "SUV 2"
+  euro_body_types: ["suv 5 doors"]
+
+"9 7X":
+  body: ["suv"]
+  class: "mid-size luxury suv"
+  gen: ["2005-2009"]
+  is_suv: true
+  estimated_price: 10000
+  euro_class: "SUV 2"
+  euro_body_types: ["suv 5 doors"]

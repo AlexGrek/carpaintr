@@ -1,12 +1,19 @@
-import { Button, Input } from "rsuite";
+import { AutoComplete, Button, Input, Message } from "rsuite";
 import { ClipboardList } from "lucide-react";
 import { styles } from "../layout/StageView";
 import VehicleSelect from "./VehicleSelect";
 import Trans from "../../localization/Trans";
 import { useLocale } from "../../localization/LocaleContext";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import BottomStickyLayout from "../layout/BottomStickyLayout";
 import StageSection from "../layout/StageSection";
+import useVehicleCatalog from "../../hooks/useVehicleCatalog";
+import {
+  bodyTypeMismatch,
+  euroClassMismatch,
+  suggestionMatches,
+  toSuggestions,
+} from "../../utils/vehicleCatalog";
 
 const Field = ({ label, className = "", children }) => (
   <label className={`flex min-w-0 flex-col gap-1.5 ${className}`}>
@@ -105,6 +112,15 @@ const CarSelectStage = ({
 
   const { str } = useLocale();
 
+  const { makes, models } = useVehicleCatalog(make);
+  const makeSuggestions = useMemo(() => toSuggestions(makes), [makes]);
+  const modelSuggestions = useMemo(
+    () => toSuggestions(Object.keys(models)),
+    [models],
+  );
+  const expectedClass = euroClassMismatch(model, carClass, models);
+  const expectedBodyTypes = bodyTypeMismatch(model, bodyType, models);
+
   return (
     <div style={styles.sampleStage} data-testid="calc-car-select-stage">
       <div
@@ -149,19 +165,53 @@ const CarSelectStage = ({
             >
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field label={str("Car brand")}>
-                  <Input
+                  <AutoComplete
+                    data={makeSuggestions}
+                    filterBy={suggestionMatches}
+                    renderOption={(label, item) => (
+                      <span data-testid={`calc-car-make-input-option-${item.value}`}>
+                        {label}
+                      </span>
+                    )}
                     value={make ?? ""}
                     onChange={setMake}
                     data-testid="calc-car-make-input"
                   />
                 </Field>
                 <Field label={str("Car model")}>
-                  <Input
+                  <AutoComplete
+                    data={modelSuggestions}
+                    filterBy={suggestionMatches}
+                    renderOption={(label, item) => (
+                      <span data-testid={`calc-car-model-input-option-${item.value}`}>
+                        {label}
+                      </span>
+                    )}
                     value={model ?? ""}
                     onChange={setModel}
                     data-testid="calc-car-model-input"
                   />
                 </Field>
+                {expectedClass && (
+                  <Message
+                    type="warning"
+                    showIcon
+                    className="sm:col-span-2"
+                    data-testid="calc-car-class-mismatch-warning"
+                  >
+                    {`${str("Selected class")} ${carClass} ${str("does not match the catalog class")} ${expectedClass} ${str("for this make and model")}`}
+                  </Message>
+                )}
+                {expectedBodyTypes && (
+                  <Message
+                    type="warning"
+                    showIcon
+                    className="sm:col-span-2"
+                    data-testid="calc-car-body-type-mismatch-warning"
+                  >
+                    {`${str("Selected body type")} ${str(bodyType)} ${str("is not in the catalog for this make and model")}: ${expectedBodyTypes.map((t) => str(t)).join(", ")}`}
+                  </Message>
+                )}
                 <Field label={str("License plate (optional)")}>
                   <Input
                     value={licensePlate}

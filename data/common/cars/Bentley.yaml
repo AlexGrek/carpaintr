@@ -1,0 +1,54 @@
+# Bentley Car Catalog
+"Continental GT":
+  body: ["coupe", "convertible"]
+  class: "luxury sports"
+  gen: ["2003-2011", "2011-2018", "2018-2024", "2024-"]
+  is_suv: false
+  estimated_price: 250000
+  euro_class: "D"
+  euro_body_types: ["coupe"]
+
+"Flying Spur":
+  body: ["sedan"]
+  class: "luxury"
+  gen: ["2005-2013", "2013-2019", "2019-"]
+  is_suv: false
+  estimated_price: 220000
+  euro_class: "F"
+  euro_body_types: ["sedan"]
+
+"Mulsanne":
+  body: ["sedan"]
+  class: "luxury"
+  gen: ["1980-1992", "2010-2020"]
+  is_suv: false
+  estimated_price: 300000
+  euro_class: "F"
+  euro_body_types: ["sedan"]
+
+"Arnage":
+  body: ["sedan"]
+  class: "luxury"
+  gen: ["1998-2009"]
+  is_suv: false
+  estimated_price: 60000
+  euro_class: "F"
+  euro_body_types: ["sedan"]
+
+"Azure":
+  body: ["convertible"]
+  class: "luxury"
+  gen: ["1995-2003", "2006-2010"]
+  is_suv: false
+  estimated_price: 100000
+  euro_class: "D"
+  euro_body_types: ["coupe"]
+
+"Bentayga":
+  body: ["suv"]
+  class: "full-size luxury suv"
+  gen: ["2015-"]
+  is_suv: true
+  estimated_price: 200000
+  euro_class: "SUV 3"
+  euro_body_types: ["suv 5 doors"]

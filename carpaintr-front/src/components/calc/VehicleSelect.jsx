@@ -15,6 +15,7 @@ import { Calendar, Car, CarFront, Shapes, Tag } from "lucide-react";
 import VinDecoderPanel from "./VinDecoderPanel";
 import CarModelImage from "../CarModelImage";
 import { getCarModelImage } from "../../utils/carModelImages";
+import { formatModelName } from "../../utils/vehicleCatalog";
 
 // Pre-map static lists for SelectPicker data to avoid re-mapping on every render
 const CAR_CLASS_OPTIONS = [
@@ -179,7 +180,7 @@ const VehicleSelect = React.memo(
         return;
       }
       let cancelled = false;
-      authFetch(`/api/v1/user/carmodels/${selectedMake}`)
+      authFetch(`/api/v1/user/carmodels/${encodeURIComponent(selectedMake)}`)
         .then((response) => {
           if (!response.ok) {
             throw new Error(`HTTP error ${response.status}`);
@@ -199,15 +200,6 @@ const VehicleSelect = React.memo(
         cancelled = true;
       };
     }, [selectedMake]);
-
-    const formatModelName = (name) => {
-      return name.replace(/\b[a-z0-9]+\b/gi, (word) => {
-        if (/^[a-z]+$/.test(word) && word.length > 2) {
-          return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
-        }
-        return word.toUpperCase();
-      });
-    };
 
     const modelOptions = useMemo(
       () =>
@@ -364,7 +356,7 @@ const VehicleSelect = React.memo(
                   items={makes.map((make) => ({
                     value: make,
                     label: formatModelName(make),
-                    image: `/brands/${make}.webp`,
+                    image: `/brands/${encodeURIComponent(make)}.webp`,
                   }))}
                   onSelect={handleMakeSelect}
                   value={selectedMake}

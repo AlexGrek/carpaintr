@@ -50,20 +50,22 @@ describe("decodeVinPartial", () => {
 });
 
 describe("catalog matching", () => {
-  const makes = ["alfa-romeo", "land-rover", "mazda", "subaru", "volkswagen"];
+  const makes = ["Alfa Romeo", "Land Rover", "Mazda", "Mercedes Benz", "Subaru", "Volkswagen", "Volvo"];
 
   it("maps decoded make names to catalog keys", () => {
-    assert.equal(matchCatalogMake("Land Rover", makes), "land-rover");
-    assert.equal(matchCatalogMake("Alfa Romeo", makes), "alfa-romeo");
-    assert.equal(matchCatalogMake("MAZDA", makes), "mazda");
+    assert.equal(matchCatalogMake("Land Rover", makes), "Land Rover");
+    assert.equal(matchCatalogMake("Alfa Romeo", makes), "Alfa Romeo");
+    assert.equal(matchCatalogMake("Mercedes-Benz", makes), "Mercedes Benz");
+    assert.equal(matchCatalogMake("Volvo Cars", makes), "Volvo");
+    assert.equal(matchCatalogMake("MAZDA", makes), "Mazda");
     assert.equal(matchCatalogMake("BMW", makes), null);
   });
 
   it("maps decoded model names to catalog keys", () => {
-    const models = ["cx-5", "mazda3", "mx-5"];
-    assert.equal(matchCatalogModel("CX-5", models), "cx-5");
-    assert.equal(matchCatalogModel("cx5", models), "cx-5");
-    assert.equal(matchCatalogModel("Mazda3", models), "mazda3");
+    const models = ["CX 5", "Mazda3", "MX 5"];
+    assert.equal(matchCatalogModel("CX-5", models), "CX 5");
+    assert.equal(matchCatalogModel("cx5", models), "CX 5");
+    assert.equal(matchCatalogModel("Mazda3", models), "Mazda3");
     assert.equal(matchCatalogModel("CX-50", models), null);
   });
 });

@@ -59,7 +59,7 @@ const CarCatalog = () => {
     if (selectedMake === null) {
       return;
     }
-    authFetch(`/api/v1/user/carmodels/${selectedMake}`)
+    authFetch(`/api/v1/user/carmodels/${encodeURIComponent(selectedMake)}`)
       .then((response) => response.json())
       .then(setModels)
       .catch(console.error);

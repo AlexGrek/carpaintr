@@ -12,7 +12,7 @@ use crate::{
     state::AppState,
     utils::{
         self, list_catalog_files_user_common, parse_csv_file_async_safe,
-        sanitize_alphanumeric_and_dashes, sanitize_alphanumeric_and_dashes_and_dots,
+        sanitize_alphanumeric_and_dashes_and_dots,
     }, // Import the new CompanyInfo struct
 };
 use axum::{
@@ -63,7 +63,13 @@ pub async fn get_cars_by(
     State(app_state): State<Arc<AppState>>,
     axum::extract::Path(maker): axum::extract::Path<String>,
 ) -> Result<impl IntoResponse, AppError> {
-    let file_path = PathBuf::from(&CARS).join(sanitize_alphanumeric_and_dashes(&maker) + ".yaml");
+    // Makes are named like "Land Rover"; match ignoring case and separators so
+    // "land-rover" keeps working. The file name comes from the directory listing.
+    let file_name = utils::resolve_catalog_yaml(&app_state.data_dir_path, &user_email, &CARS, &maker)
+        .await
+        .map_err(AppError::IoError)?
+        .ok_or(AppError::FileNotFound)?;
+    let file_path = PathBuf::from(&CARS).join(file_name);
     let cars_path =
         crate::utils::get_file_path_user_common(&app_state.data_dir_path, &user_email, &file_path)
             .await

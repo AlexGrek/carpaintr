@@ -317,18 +317,18 @@ List all attachments for the authenticated user.
 Auth: **JWT + license**
 
 ### `GET /api/v1/user/carmakes`
-List all car manufacturers.
+List all car manufacturers. Names are display names (the `data/common/cars/<Make>.yaml` file name), e.g. `"Land Rover"`, `"BMW"`.
 
-**Response:** `["Toyota", "BMW", ...]`
+**Response:** `["Toyota", "BMW", "Land Rover", ...]`
 
 ---
 
 ### `GET /api/v1/user/carmodels/{maker}`
 Get all models for a manufacturer.
 
-**Path:** `maker` must be alphanumeric/dashes (sanitized).
+**Path:** `maker` is matched against the make list ignoring case and separators, so `Land%20Rover`, `land-rover` and `landrover` are equivalent. Unknown makes return 404.
 
-**Response:** Parsed YAML car data.
+**Response:** Parsed YAML car data, keyed by model display name (`"3 Series"`, `"CX 5"`, ...).
 
 ---
 

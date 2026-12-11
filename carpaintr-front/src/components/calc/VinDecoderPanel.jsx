@@ -11,7 +11,7 @@ import {
   matchCatalogMake,
   matchCatalogModel,
   normalizeVinInput,
-  vinModelSlug,
+  vinModelName,
   VIN_LENGTH,
 } from "../../vindecoder";
 
@@ -115,7 +115,7 @@ const VinDecoderPanel = ({
   useEffect(() => {
     if (!catalogMake || modelsByMake[catalogMake]) return;
     let cancelled = false;
-    authFetch(`/api/v1/user/carmodels/${catalogMake}`)
+    authFetch(`/api/v1/user/carmodels/${encodeURIComponent(catalogMake)}`)
       .then((response) => (response.ok ? response.json() : {}))
       .catch(() => ({}))
       .then((data) => {
@@ -142,7 +142,7 @@ const VinDecoderPanel = ({
   const handleApply = () => {
     onApply?.({
       make: catalogMake,
-      model: catalogModel ?? vinModelSlug(decodedModel),
+      model: catalogModel ?? vinModelName(decodedModel),
       modelInfo: catalogModel ? catalogModels[catalogModel] : null,
       year: years.includes(year) ? year : null,
     });
@@ -221,7 +221,7 @@ const VinDecoderPanel = ({
           media={
             catalogMake && (
               <img
-                src={`/brands/${catalogMake}.webp`}
+                src={`/brands/${encodeURIComponent(catalogMake)}.webp`}
                 alt=""
                 className="h-7 w-7 shrink-0 rounded-md object-contain ring-1 ring-slate-200"
               />

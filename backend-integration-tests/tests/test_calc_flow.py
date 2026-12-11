@@ -20,8 +20,8 @@ VALID_BODY_TYPE = "sedan"
 # Minimal calculation payload that satisfies CarCalcData (camelCase serde).
 SAMPLE_CALC = {
     "car": {
-        "make": "volkswagen",
-        "model": "golf",
+        "make": "Volkswagen",
+        "model": "Golf",
         "year": "2020",
         "carClass": VALID_CAR_CLASS,
         "bodyType": VALID_BODY_TYPE,
@@ -88,12 +88,37 @@ class TestCalcDataEndpoints:
         licensed_client: httpx.AsyncClient,
         backend_health_check,
     ):
-        response = await licensed_client.get("/user/carmodels/volkswagen")
+        response = await licensed_client.get("/user/carmodels/Volkswagen")
         assert response.status_code == 200
         data = response.json()
         # Shape: list or dict — either way it must be non-empty.
         assert data is not None
         assert len(data) > 0
+        assert "Golf" in data
+
+    async def test_car_makes_are_display_names(
+        self,
+        licensed_client: httpx.AsyncClient,
+        backend_health_check,
+    ):
+        makes = (await licensed_client.get("/user/carmakes")).json()
+        assert {"Audi", "BMW", "Land Rover", "Rolls Royce"} <= set(makes)
+        assert not [m for m in makes if "-" in m or m != m.strip()]
+
+    async def test_get_car_models_ignores_case_and_separators(
+        self,
+        licensed_client: httpx.AsyncClient,
+        backend_health_check,
+    ):
+        """Multi-word makes resolve from display name and from legacy slugs."""
+        exact = await licensed_client.get("/user/carmodels/Land%20Rover")
+        assert exact.status_code == 200
+        assert "Defender" in exact.json()
+        for alias in ("land-rover", "LAND%20ROVER", "landrover"):
+            response = await licensed_client.get(f"/user/carmodels/{alias}")
+            assert response.status_code == 200, alias
+            assert response.json() == exact.json()
+        assert (await licensed_client.get("/user/carmodels/no-such-make")).status_code != 200
 
     async def test_get_car_parts_t1(
         self,

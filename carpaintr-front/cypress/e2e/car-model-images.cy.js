@@ -20,19 +20,19 @@ describe("Car model images", () => {
     cy.getByTestId("calc-main-create-by-brand-button", { timeout: 20000 }).click();
     cy.getByTestId("calc-car-select-stage", { timeout: 20000 }).should("be.visible");
 
-    cy.getByTestId("calc-vehicle-make-select-option-bmw", { timeout: 20000 }).click();
+    cy.getByTestId("calc-vehicle-make-select-option-BMW", { timeout: 20000 }).click();
 
     // Thumbnails in the model list, only for models that have a photo
-    cy.getByTestId("calc-vehicle-model-image-x5", { timeout: 20000 })
+    cy.getByTestId("calc-vehicle-model-image-X5", { timeout: 20000 })
       .scrollIntoView()
       .should("be.visible")
       .and(expectLoaded);
-    cy.getByTestId("calc-vehicle-model-select-option-1-series").should("exist");
-    cy.getByTestId("calc-vehicle-model-image-1-series").should("not.exist");
+    cy.getByTestId("calc-vehicle-model-select-option-1 Series").should("exist");
+    cy.getByTestId("calc-vehicle-model-image-1 Series").should("not.exist");
 
-    cy.getByTestId("calc-vehicle-model-select-option-x5").click();
+    cy.getByTestId("calc-vehicle-model-select-option-X5").click();
     cy.getByTestId("calc-vehicle-model-select-selected")
-      .find('[data-testid="calc-vehicle-model-image-x5"]')
+      .find('[data-testid="calc-vehicle-model-image-X5"]')
       .should("be.visible");
 
     cy.get('[data-testid^="calc-vehicle-body-type-select-option-"]').first().click();
@@ -65,7 +65,7 @@ describe("Car model images", () => {
     cy.getByTestId("catalog-page", { timeout: 20000 }).should("be.visible");
     cy.getByTestId("catalog-car-make-select", { timeout: 20000 }).click();
     cy.contains(".rs-picker-select-menu-item", /^bmw$/i).click();
-    cy.getByTestId("catalog-car-model-image-x5", { timeout: 20000 })
+    cy.getByTestId("catalog-car-model-image-X5", { timeout: 20000 })
       .scrollIntoView()
       .should("be.visible")
       .and(expectLoaded);

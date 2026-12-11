@@ -79,7 +79,7 @@ Route → testid mapping: `cypress/support/app-routes.js`.
 | `calc-vehicle-make-select-change` | "Change" pill on collapsed brand card (click card to reopen grid) |
 | `calc-vehicle-model-select` | Model search list (`SearchSelectInput`) |
 | `calc-vehicle-model-select-input` | Model search field (Enter picks exact/highlighted match) |
-| `calc-vehicle-model-select-option-{model}` | Catalog model option |
+| `calc-vehicle-model-select-option-{model}` | Catalog model option (`{model}` is the display name, e.g. `X5`, `1 Series`) |
 | `calc-vehicle-model-select-custom` | "Use typed text" option for models not in catalog |
 | `calc-vehicle-model-select-selected` | Selected model card (click to clear) |
 | `calc-vehicle-custom-class-picker` | Class `ChipPicker` shown for custom model after body type |

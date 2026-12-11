@@ -26,6 +26,7 @@ This will:
 | `authenticated-routes.cy.js` | Direct visit to each `/app/*` route (+ 404) |
 | `dashboard-apps.cy.js` | Dashboard app cards + license marker |
 | `catalog-tabs.cy.js` | Catalog tab switching |
+| `car-autocomplete.cy.js` | calc2 "Additional info": make/model autocomplete from the catalog (case/separator-insensitive, models load for a matched make) and class / body-type mismatch warnings |
 | `collapse-tables.cy.js` | Final-stage collapsed/detailed table mode + print payload shape |
 | `full-calc-to-pdf.cy.js` | Full wizard (4+ parts) → HTML preview → PDF download via mock |
 | `spreadsheet-editor.cy.js` | CSV table editor: formula bar, fill, find & replace, AutoFilter, dedupe, exact save |

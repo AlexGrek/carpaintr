@@ -282,6 +282,38 @@ pub async fn list_catalog_files_user_common<P: AsRef<Path>>(
     return list_unique_file_names_two(&user_dir, &common_dir).await;
 }
 
+/// Case- and separator-insensitive form of a catalog name:
+/// "Rolls Royce", "rolls-royce" and "rollsroyce" all become "rollsroyce".
+pub fn catalog_key(name: &str) -> String {
+    name.chars()
+        .filter(|c| c.is_alphanumeric())
+        .flat_map(|c| c.to_lowercase())
+        .collect()
+}
+
+/// Finds the real `.yaml` file name in a catalog directory (user + common) that
+/// matches `name` ignoring case and separators, e.g. "audi" or "land-rover"
+/// resolve to `Audi.yaml` / `Land Rover.yaml`. The returned name comes from the
+/// directory listing, never from the caller, so it is safe to join to a path.
+pub async fn resolve_catalog_yaml<P: AsRef<Path>>(
+    data_dir: &PathBuf,
+    email: &str,
+    subpath: &P,
+    name: &str,
+) -> io::Result<Option<String>> {
+    let wanted = catalog_key(name.trim_end_matches(".yaml"));
+    if wanted.is_empty() {
+        return Ok(None);
+    }
+    Ok(list_catalog_files_user_common(data_dir, email, subpath)
+        .await?
+        .into_iter()
+        .find(|f| {
+            f.strip_suffix(".yaml")
+                .is_some_and(|stem| catalog_key(stem) == wanted)
+        }))
+}
+
 pub async fn get_file_as_string_by_path<P: AsRef<Path>>(
     path: &P,
     root: &P,

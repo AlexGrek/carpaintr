@@ -278,24 +278,26 @@ const slugify = (value) =>
 
 const compact = (value) => slugify(value).replace(/-/g, "");
 
-/** Catalog key (e.g. "land-rover") for a decoded make name, or null. */
+/** Catalog key (e.g. "Land Rover") for a decoded make name, or null. */
 export function matchCatalogMake(make, catalogMakes = []) {
   if (!make) return null;
-  const slug = slugify(make);
-  if (catalogMakes.includes(slug)) return slug;
-  const words = slug.split("-");
-  return catalogMakes.find((m) => words.includes(m)) ?? null;
+  const needle = compact(make);
+  const exact = catalogMakes.find((m) => compact(m) === needle);
+  if (exact) return exact;
+  // "Volvo Cars", "BMW M": a catalog make that is one of the decoded words
+  const words = slugify(make).split("-");
+  return catalogMakes.find((m) => words.includes(compact(m))) ?? null;
 }
 
-/** Catalog key for a decoded model name ("CX-5", "cx5" -> "cx-5"), or null. */
+/** Catalog key for a decoded model name ("CX-5", "cx5" -> "CX 5"), or null. */
 export function matchCatalogModel(model, catalogModels = []) {
   if (!model) return null;
   const needle = compact(model);
   return catalogModels.find((m) => compact(m) === needle) ?? null;
 }
 
-/** Slug used for models that aren't in the catalog. */
-export const vinModelSlug = (model) => (model ? slugify(model) : null);
+/** Model name used as-is for models that aren't in the catalog. */
+export const vinModelName = (model) => (model ? String(model).trim() || null : null);
 
 // Heuristic VIN decoding for Mazda, Honda, Suzuki, Audi models
 export function heuristicGuessModel(make, vinUpper) {

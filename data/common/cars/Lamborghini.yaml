@@ -1,0 +1,72 @@
+# Lamborghini Car Catalog
+"Diablo":
+  body: ["coupe", "convertible"]
+  class: "supercar"
+  gen: ["1990-2001"]
+  is_suv: false
+  estimated_price: 300000
+  euro_class: "D"
+  euro_body_types: ["coupe"]
+
+"Murcielago":
+  body: ["coupe", "convertible"]
+  class: "supercar"
+  gen: ["2001-2010"]
+  is_suv: false
+  estimated_price: 350000
+  euro_class: "D"
+  euro_body_types: ["coupe"]
+
+"Aventador":
+  body: ["coupe", "convertible"]
+  class: "supercar"
+  gen: ["2011-2022"]
+  is_suv: false
+  estimated_price: 450000
+  euro_class: "D"
+  euro_body_types: ["coupe"]
+
+"Revuelto":
+  body: ["coupe"]
+  class: "supercar"
+  gen: ["2023-"]
+  is_suv: false
+  estimated_price: 600000
+  euro_class: "D"
+  euro_body_types: ["coupe"]
+
+"Gallardo":
+  body: ["coupe", "convertible"]
+  class: "supercar"
+  gen: ["2003-2013"]
+  is_suv: false
+  estimated_price: 180000
+  euro_class: "D"
+  euro_body_types: ["coupe"]
+
+"Huracan":
+  body: ["coupe", "convertible"]
+  class: "supercar"
+  gen: ["2014-2024"]
+  is_suv: false
+  estimated_price: 260000
+  euro_class: "D"
+  euro_body_types: ["coupe"]
+
+"Temerario":
+  body: ["coupe"]
+  class: "supercar"
+  gen: ["2024-"]
+  is_suv: false
+  estimated_price: 330000
+  euro_class: "D"
+  euro_body_types: ["coupe"]
+
+"Urus":
+  body: ["suv"]
+  class: "luxury performance suv"
+  gen: ["2018-"]
+  is_suv: true
+  estimated_price: 250000
+  euro_class: "SUV 3"
+  euro_body_types: ["suv 5 doors"]

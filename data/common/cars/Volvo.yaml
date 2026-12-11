@@ -1,0 +1,201 @@
+# Volvo Car Catalog
+"440 460":
+  body: ["liftback", "sedan"]
+  class: "compact"
+  gen: ["1988-1996"]
+  is_suv: false
+  estimated_price: 3000
+  euro_class: "C"
+  euro_body_types: ["liftback", "sedan"]
+
+"850":
+  body: ["sedan", "wagon"]
+  class: "mid-size"
+  gen: ["1991-1997"]
+  is_suv: false
+  estimated_price: 5000
+  euro_class: "D"
+  euro_body_types: ["sedan", "wagon"]
+
+"940 960":
+  body: ["sedan", "wagon"]
+  class: "executive"
+  gen: ["1990-1998"]
+  is_suv: false
+  estimated_price: 5000
+  euro_class: "E"
+  euro_body_types: ["sedan", "wagon"]
+
+"S40":
+  body: ["sedan"]
+  class: "compact premium"
+  gen: ["1995-2004", "2004-2012"]
+  is_suv: false
+  estimated_price: 15000
+  euro_class: "C"
+  euro_body_types: ["sedan"]
+
+"V40":
+  body: ["wagon", "hatchback"]
+  class: "compact premium"
+  gen: ["1995-2004", "2012-2019"]
+  is_suv: false
+  estimated_price: 25000
+  euro_class: "C"
+  euro_body_types: ["wagon", "hatchback 5 doors"]
+
+"C30":
+  body: ["hatchback"]
+  class: "compact premium"
+  gen: ["2006-2013"]
+  is_suv: false
+  estimated_price: 20000
+  euro_class: "C"
+  euro_body_types: ["hatchback 3 doors"]
+
+"V50":
+  body: ["wagon"]
+  class: "compact premium"
+  gen: ["2004-2012"]
+  is_suv: false
+  estimated_price: 18000
+  euro_class: "C"
+  euro_body_types: ["wagon"]
+
+"C70":
+  body: ["coupe", "convertible"]
+  class: "mid premium"
+  gen: ["1996-2005", "2006-2013"]
+  is_suv: false
+  estimated_price: 20000
+  euro_class: "D"
+  euro_body_types: ["coupe"]
+
+"S60":
+  body: ["sedan"]
+  class: "mid premium"
+  gen: ["2000-2009", "2010-2018", "2018-2024"]
+  is_suv: false
+  estimated_price: 42000
+  euro_class: "D"
+  euro_body_types: ["sedan"]
+
+"V60":
+  body: ["wagon"]
+  class: "mid premium"
+  gen: ["2010-2018", "2018-"]
+  is_suv: false
+  estimated_price: 45000
+  euro_class: "D"
+  euro_body_types: ["wagon"]
+
+"S70 V70":
+  body: ["sedan", "wagon"]
+  class: "mid-size premium"
+  gen: ["1996-2000"]
+  is_suv: false
+  estimated_price: 8000
+  euro_class: "D"
+  euro_body_types: ["sedan", "wagon"]
+
+"V70":
+  body: ["wagon"]
+  class: "executive"
+  gen: ["2000-2007", "2007-2016"]
+  is_suv: false
+  estimated_price: 20000
+  euro_class: "E"
+  euro_body_types: ["wagon"]
+
+"S80":
+  body: ["sedan"]
+  class: "executive"
+  gen: ["1998-2006", "2006-2016"]
+  is_suv: false
+  estimated_price: 25000
+  euro_class: "E"
+  euro_body_types: ["sedan"]
+
+"S90":
+  body: ["sedan"]
+  class: "executive"
+  gen: ["2016-"]
+  is_suv: false
+  estimated_price: 55000
+  euro_class: "E"
+  euro_body_types: ["sedan"]
+
+"V90":
+  body: ["wagon"]
+  class: "executive"
+  gen: ["2016-"]
+  is_suv: false
+  estimated_price: 58000
+  euro_class: "E"
+  euro_body_types: ["wagon"]
+
+"XC40":
+  body: ["suv"]
+  class: "compact premium suv"
+  gen: ["2017-"]
+  is_suv: true
+  estimated_price: 40000
+  euro_class: "SUV 1"
+  euro_body_types: ["suv 5 doors"]
+
+"EX30":
+  body: ["suv"]
+  class: "compact electric suv"
+  powertrain: "electric"
+  gen: ["2023-"]
+  is_suv: true
+  estimated_price: 38000
+  euro_class: "SUV 1"
+  euro_body_types: ["suv 5 doors"]
+
+"C40":
+  body: ["suv"]
+  class: "compact electric suv"
+  powertrain: "electric"
+  gen: ["2021-"]
+  is_suv: true
+  estimated_price: 50000
+  euro_class: "SUV 1"
+  euro_body_types: ["suv 5 doors"]
+
+"XC60":
+  body: ["suv"]
+  class: "mid-size luxury suv"
+  gen: ["2008-2017", "2017-"]
+  is_suv: true
+  estimated_price: 52000
+  euro_class: "SUV 2"
+  euro_body_types: ["suv 5 doors"]
+
+"XC70":
+  body: ["wagon", "suv"]
+  class: "mid-size crossover"
+  gen: ["2000-2007", "2007-2016"]
+  is_suv: true
+  estimated_price: 25000
+  euro_class: "SUV 2"
+  euro_body_types: ["suv 5 doors"]
+
+"XC90":
+  body: ["suv"]
+  class: "full-size luxury suv"
+  gen: ["2002-2014", "2014-"]
+  is_suv: true
+  estimated_price: 65000
+  euro_class: "SUV 3"
+  euro_body_types: ["suv 5 doors"]
+
+"EX90":
+  body: ["suv"]
+  class: "full-size luxury electric suv"
+  powertrain: "electric"
+  gen: ["2024-"]
+  is_suv: true
+  estimated_price: 80000
+  euro_class: "SUV 3"
+  euro_body_types: ["suv 5 doors"]

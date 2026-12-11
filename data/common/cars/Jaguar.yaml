@@ -1,0 +1,100 @@
+# Jaguar Car Catalog
+"XJ":
+  body: ["sedan"]
+  class: "luxury"
+  gen: ["1994-1997", "1997-2003", "2003-2009", "2009-2019"]
+  is_suv: false
+  estimated_price: 50000
+  euro_class: "F"
+  euro_body_types: ["sedan"]
+
+"XJS":
+  body: ["coupe", "convertible"]
+  class: "luxury sports"
+  gen: ["1975-1996"]
+  is_suv: false
+  estimated_price: 25000
+  euro_class: "D"
+  euro_body_types: ["coupe"]
+
+"XK":
+  body: ["coupe", "convertible"]
+  class: "luxury sports"
+  gen: ["1996-2006", "2006-2014"]
+  is_suv: false
+  estimated_price: 35000
+  euro_class: "D"
+  euro_body_types: ["coupe"]
+
+"F Type":
+  body: ["coupe", "convertible"]
+  class: "sports car"
+  gen: ["2013-2024"]
+  is_suv: false
+  estimated_price: 85000
+  euro_class: "D"
+  euro_body_types: ["coupe"]
+
+"S Type":
+  body: ["sedan"]
+  class: "executive"
+  gen: ["1999-2007"]
+  is_suv: false
+  estimated_price: 10000
+  euro_class: "E"
+  euro_body_types: ["sedan"]
+
+"X Type":
+  body: ["sedan", "wagon"]
+  class: "mid premium"
+  gen: ["2001-2009"]
+  is_suv: false
+  estimated_price: 8000
+  euro_class: "D"
+  euro_body_types: ["sedan", "wagon"]
+
+"XE":
+  body: ["sedan"]
+  class: "mid premium"
+  gen: ["2015-2024"]
+  is_suv: false
+  estimated_price: 40000
+  euro_class: "D"
+  euro_body_types: ["sedan"]
+
+"XF":
+  body: ["sedan", "wagon"]
+  class: "executive"
+  gen: ["2007-2015", "2015-2024"]
+  is_suv: false
+  estimated_price: 50000
+  euro_class: "E"
+  euro_body_types: ["sedan", "wagon"]
+
+"E Pace":
+  body: ["suv"]
+  class: "compact premium suv"
+  gen: ["2017-2024"]
+  is_suv: true
+  estimated_price: 45000
+  euro_class: "SUV 1"
+  euro_body_types: ["suv 5 doors"]
+
+"F Pace":
+  body: ["suv"]
+  class: "mid-size luxury suv"
+  gen: ["2016-"]
+  is_suv: true
+  estimated_price: 60000
+  euro_class: "SUV 2"
+  euro_body_types: ["suv 5 doors"]
+
+"I Pace":
+  body: ["suv"]
+  class: "mid-size luxury electric suv"
+  powertrain: "electric"
+  gen: ["2018-2024"]
+  is_suv: true
+  estimated_price: 70000
+  euro_class: "SUV 2"
+  euro_body_types: ["suv 5 doors"]

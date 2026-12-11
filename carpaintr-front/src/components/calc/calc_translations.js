@@ -144,6 +144,11 @@ registerTranslations("ua", {
   "Part material": "Матеріал запчастини",
   "Car brand": "Марка",
   "Car model": "Модель",
+  "Selected class": "Обраний клас",
+  "does not match the catalog class": "не збігається з класом за каталогом",
+  "for this make and model": "для цієї марки та моделі",
+  "Selected body type": "Обраний тип кузова",
+  "is not in the catalog for this make and model": "відсутній у каталозі для цієї марки та моделі",
 
   "Car diagram": "Діаграма",
   "Major parts": "Основні деталі",

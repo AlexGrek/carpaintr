@@ -143,12 +143,10 @@ pub async fn search(state: &Arc<AppState>, email: &str, args: &Value) -> Result<
     let mut data = match kind {
         "vehicles" => {
             if let Some(make) = args["make"].as_str() {
-                yaml(
-                    state,
-                    email,
-                    &format!("cars/{}.yaml", relative(make)?.to_string_lossy()),
-                )
-                .await?
+                let file = utils::resolve_catalog_yaml(&state.data_dir_path, email, &"cars", make)
+                    .await?
+                    .ok_or_else(|| bad("Unknown vehicle make"))?;
+                yaml(state, email, &format!("cars/{file}")).await?
             } else {
                 json!(
                     utils::list_catalog_files_user_common(&state.data_dir_path, email, &"cars")
@@ -384,7 +382,9 @@ async fn hydrate(
             .unwrap_or_default();
         let matches: Vec<_> = makers
             .iter()
-            .filter(|name| name.trim_end_matches(".yaml").eq_ignore_ascii_case(make))
+            .filter(|name| {
+                utils::catalog_key(name.trim_end_matches(".yaml")) == utils::catalog_key(make)
+            })
             .collect();
         if matches.len() == 1 {
             if let Ok(models) = yaml(state, email, &format!("cars/{}", matches[0])).await {
@@ -392,7 +392,7 @@ async fn hydrate(
                     .as_object()
                     .into_iter()
                     .flat_map(|o| o.iter())
-                    .filter(|(name, _)| name.eq_ignore_ascii_case(model))
+                    .filter(|(name, _)| utils::catalog_key(name) == utils::catalog_key(model))
                     .collect();
                 if matches.len() == 1 {
                     let metadata = matches[0].1;

@@ -21,9 +21,10 @@ use crate::errors::AppError;
 
 // Re-export filesystem types and functions for backward compatibility
 pub use filesystem::{
-    all_files_with_extension, common_directory, delete_user_data_gracefully,
+    all_files_with_extension, catalog_key, common_directory, delete_user_data_gracefully,
     get_catalog_file_as_string, get_file_as_string_by_path, get_file_bytes_no_cache,
     get_file_path_user_common, get_file_summary, list_catalog_files_user_common,
+    resolve_catalog_yaml,
     safe_ensure_directory_exists, safe_join, safe_read, safe_write, safe_write_overwrite,
     safety_check_only, sanitize_alphanumeric_and_dashes,
     sanitize_alphanumeric_and_dashes_and_dots, user_catalog_directory_from_email,

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Generates brand logos and stores them as 256x256 WebP (displayed at <=64px in the UI).
 
-brands=("audi" "seat" "skoda" "volkswagen")
+brands=("Audi" "Seat" "Skoda" "Volkswagen")
 out_dir="carpaintr-front/public/brands"
 mkdir -p "$out_dir"
 tmp_dir="$(mktemp -d)"
