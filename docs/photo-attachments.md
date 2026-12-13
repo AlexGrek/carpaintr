@@ -66,7 +66,7 @@ data/users/{percent-encoded email}/photos/{calculationId}/{uuid}.{jpg|png|webp}
 All writes for a user are serialized with the same per-user lock that `save_calculation` uses
 (`app_state.mcp.account_lock`), so the 15-photo cap and the manifest read-modify-write are race free.
 
-Limits (constants in `backend-service-rust/src/api/v1/photos.rs`): 15 photos per calculation, 10 MiB per photo,
+Limits (constants in `backend-service-rust/src/api/v1/photos/model.rs`): 15 photos per calculation, 10 MiB per photo,
 JPEG / PNG / WebP only (detected from the bytes). The route has its own body limit because axum's 2 MiB default
 would reject phone photos.
 

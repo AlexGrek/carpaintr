@@ -34,7 +34,7 @@ src/
     ├── editor_endpoints.rs         # per-user file CRUD with git history
     ├── support.rs                  # support tickets and messages
     ├── attachments.rs              # file upload/download
-    ├── photos.rs                   # calculation photos: manage (user) + no-auth permalink (public); see docs/photo-attachments.md
+    ├── photos/                     # calculation photos: model, validation, storage, handlers (user), public (no-auth permalink), cleanup, redaction; see docs/photo-attachments.md
     ├── notifications.rs            # list, unread-count, mark-read
     ├── templating_endpoints.rs     # templates and samples
     └── calc/
