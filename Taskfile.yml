@@ -1,5 +1,11 @@
 version: "3"
 
+env:
+  # Deploy as the namespaced local-builder identity when its kubeconfig exists.
+  # A KUBECONFIG already set in the environment wins.
+  KUBECONFIG:
+    sh: f="${HOME:-$USERPROFILE}/.kube/local-builder.yaml"; if test -f "$f"; then echo "$f"; fi
+
 vars:
   ITESTS_DIR: ./backend-integration-tests
   BACKEND_DIR: ./backend-service-rust
@@ -24,6 +30,11 @@ vars:
   VALUES_prod: "values-prod.yaml"
 
 tasks:
+  preflight:docker:
+    internal: true
+    cmd: |
+      docker info >/dev/null 2>&1 || { echo "ERROR: Docker is not running (start Docker Desktop)."; exit 1; }
+
   default:
     desc: Show available tasks
     cmds:
@@ -38,12 +49,14 @@ tasks:
 
   build-backend:
     desc: Build and push backend image (amd64)
+    deps: [preflight:docker]
     cmds:
       - echo "Building backend image {{.HUB_API_IMAGE}}:{{.TAG}}..."
       - docker build --platform linux/amd64 -t {{.HUB_API_IMAGE}}:{{.TAG}} -t {{.HUB_API_IMAGE}}:latest --push .
 
   build-pdfgen:
     desc: Build and push Playwright PDF generator image (amd64)
+    deps: [preflight:docker]
     dir: pdf_backend_playwright
     cmds:
       - echo "Building PDF generator image {{.HUB_PDF_IMAGE}}:{{.TAG}}..."
