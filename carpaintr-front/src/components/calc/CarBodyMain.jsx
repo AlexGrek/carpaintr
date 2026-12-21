@@ -198,20 +198,8 @@ SectionLabel.propTypes = {
     children: PropTypes.node,
 };
 
-function flattenFileTree(node, prefix = '') {
-    const result = new Set();
-    if (node?.Directory?.children) {
-        for (const child of node.Directory.children) {
-            if ('File' in child) {
-                result.add(prefix + child.File.name);
-            } else if ('Directory' in child) {
-                const sub = flattenFileTree(child, prefix + child.Directory.name + '/');
-                for (const p of sub) result.add(p);
-            }
-        }
-    }
-    return result;
-}
+const getEditorUrl = (filePath) =>
+    `/app/fileeditor?path=${encodeURIComponent(filePath)}`;
 
 const CarBodyMain = ({
     partsVisual,
@@ -293,22 +281,8 @@ const CarBodyMain = ({
     const [showDebugMode, setShowDebugMode] = useState(false);
     const [evaluatorLogs, setEvaluatorLogs] = useState({}); // { partName: LogEntry[] }
     const [partDebugOpen, setPartDebugOpen] = useState({}); // { partName: bool }
-    const [userFiles, setUserFiles] = useState(new Set());
     const [collapsedParts, setCollapsedParts] = useState({});
     const fetchingPartsRef = useRef(new Set()); // prevent duplicate fetches
-
-    // Fetch user file list once to determine User vs Common links in debug UI
-    useEffect(() => {
-        authFetch('/api/v1/editor/list_user_files')
-            .then(r => r.ok ? r.json() : null)
-            .then(data => { if (data) setUserFiles(flattenFileTree(data)); })
-            .catch(() => {});
-    }, []);
-
-    const getEditorUrl = useCallback((filePath) => {
-        const fs = userFiles.has(filePath) ? 'User' : 'Common';
-        return `/app/fileeditor?fs=${fs}&path=${encodeURIComponent(filePath)}`;
-    }, [userFiles]);
 
     const handleDiagramSelect = useCallback((item) => {
         // Toggle item in selectedItems array

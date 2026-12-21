@@ -8,7 +8,6 @@ import {
 } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
-  SelectPicker,
   Input,
   IconButton,
   InputGroup,
@@ -25,7 +24,6 @@ import {
   History,
   FileUp,
   Table,
-  Folders,
   Atom,
   FileHeart,
 } from "lucide-react";
@@ -34,11 +32,11 @@ import { authFetch } from "../../utils/authFetch";
 import DirectoryViewTable from "./DirectoryViewTable";
 import FileEditor from "./FileEditor";
 import CommitHistoryDrawer from "./CommitHistoryDrawer";
+import { mergeFileTrees, ORIGIN_DEFAULT, ORIGIN_OVERRIDDEN } from "./mergeFileTrees";
 import {
   useLocale,
   registerTranslations,
 } from "../../localization/LocaleContext";
-import Trans from "../../localization/Trans";
 
 // Translations remain unchanged
 registerTranslations("ua", {
@@ -54,7 +52,6 @@ registerTranslations("ua", {
   "Failed to upload file": "Не вдалося завантажити файл",
   "File created successfully": "Файл успішно створено",
   "Failed to create file": "Не вдалося створити файл",
-  "File systems": "Файлові системи",
   "Create Processor": "Створити процесор",
 });
 
@@ -70,15 +67,6 @@ const slideInLeft = keyframes`
 `;
 const slideOutRight = keyframes`
   from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; }
-`;
-
-const FilesystemsHeader = styled.div`
-  display: flex;
-  font-size: large;
-  gap: 10px;
-  width: fit-content;
-  align-items: center;
-  height: 28pt;
 `;
 
 const AnimationContainer = styled.div`
@@ -138,15 +126,44 @@ const UploaderContainer = styled.div`
     `}
 `;
 
-const FilesystemBrowser = ({ filesystems }) => {
+const toRows = (directory) =>
+  (directory?.children ?? []).map((child) => {
+    const isFile = "File" in child;
+    const name = isFile ? child.File.name : child.Directory.name;
+    return {
+      name,
+      label: name,
+      isFile,
+      value: isFile ? name : undefined,
+      origin: child.origin,
+    };
+  });
+
+const findDirectory = (tree, path) => {
+  let directory = tree?.Directory;
+  for (const part of path) {
+    directory = directory?.children?.find(
+      (c) => "Directory" in c && c.Directory.name === part,
+    )?.Directory;
+  }
+  return directory;
+};
+
+const fetchTree = async (endpoint) => {
+  const response = await authFetch(`/api/v1/${endpoint}`);
+  if (!response.ok) throw new Error(response.statusText);
+  return response.json();
+};
+
+// `filesystem` holds the editor endpoints. With `filesystem.defaults` set, the
+// default files are merged under the writable ones into a single tree.
+const FilesystemBrowser = ({ filesystem }) => {
   const { str } = useLocale();
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Component state
-  const [selectedFsName, setSelectedFsName] = useState(null);
   const [currentPath, setCurrentPath] = useState([]);
   const [directoryData, setDirectoryData] = useState(null);
-  const [displayedData, setDisplayedData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [viewingFile, setViewingFile] = useState(null);
@@ -166,49 +183,25 @@ const FilesystemBrowser = ({ filesystems }) => {
   const initialPathApplied = useRef(false);
   const navigate = useNavigate();
 
-  const currentFsConfig = useMemo(
-    () => filesystems.find((fs) => fs.name === selectedFsName),
-    [filesystems, selectedFsName],
+  const currentDirectory = useMemo(
+    () => findDirectory(directoryData, currentPath),
+    [directoryData, currentPath],
   );
+  const displayedData = useMemo(
+    () => toRows(currentDirectory),
+    [currentDirectory],
+  );
+  const openFile = displayedData.find((r) => r.isFile && r.name === viewingFile);
+  const isDefaultFile = openFile?.origin === ORIGIN_DEFAULT;
 
   // --- DATA FETCHING AND STATE INITIALIZATION ---
 
-  // Effect 1: Initialize filesystem from URL on first render
-  useEffect(() => {
-    // throw new Error();
-    const fsFromUrl = searchParams.get("fs");
-    // const pathFromUrl = searchParams.get('path');
-    const initialFs =
-      filesystems.find((fs) => fs.name === fsFromUrl)?.name ||
-      filesystems[0]?.name ||
-      null;
-    if (initialFs) {
-      setSelectedFsName(initialFs);
-    } else {
-      setLoading(false);
-      setError("No filesystems configured.");
-    }
-    // if (pathFromUrl) {
-    //     setCurrentPath(pathFromUrl);
-    // }
-  }, [filesystems, searchParams]);
-
   // Effect 2: Sync component state back to URL query parameters
   useEffect(() => {
-    console.log(initialPathApplied);
-    console.log(selectedFsName);
-    console.log(currentPath);
-    console.log(viewingFile);
-    console.log(filesystems.length);
-    console.log(searchParams);
     if (!initialPathApplied.current) {
       return;
     }
     const newParams = new URLSearchParams();
-    if (selectedFsName && filesystems.length > 1) {
-      newParams.set("fs", selectedFsName);
-    }
-
     const pathParts = [...currentPath];
     if (viewingFile) {
       pathParts.push(viewingFile);
@@ -222,32 +215,20 @@ const FilesystemBrowser = ({ filesystems }) => {
     if (searchParams.toString() !== newParams.toString()) {
       setSearchParams(newParams, { replace: true });
     }
-  }, [
-    selectedFsName,
-    currentPath,
-    viewingFile,
-    filesystems.length,
-    searchParams,
-    setSearchParams,
-  ]);
+  }, [currentPath, viewingFile, searchParams, setSearchParams]);
 
   const fetchData = useCallback(
     async (isRefresh = false) => {
-      if (!currentFsConfig?.listEndpoint) {
-        setError("List endpoint not configured for the selected filesystem.");
-        setLoading(false);
-        setDirectoryData(null);
-        return;
-      }
       if (!isRefresh) setViewingFile(null);
       setLoading(true);
       setError(null);
       try {
-        const response = await authFetch(
-          `/api/v1/${currentFsConfig.listEndpoint}`,
-        );
-        const parsedData = await response.json();
-        setDirectoryData(parsedData);
+        const { listEndpoint, defaults } = filesystem;
+        const [own, base] = await Promise.all([
+          fetchTree(listEndpoint),
+          defaults ? fetchTree(defaults.listEndpoint) : null,
+        ]);
+        setDirectoryData(defaults ? mergeFileTrees(base, own) : own);
         initialPathApplied.current = false; // Allow path to be re-evaluated from URL
       } catch (err) {
         setError(
@@ -258,15 +239,13 @@ const FilesystemBrowser = ({ filesystems }) => {
         setLoading(false);
       }
     },
-    [currentFsConfig],
+    [filesystem],
   );
 
-  // Effect 3: Fetch data when the selected filesystem changes
+  // Effect 3: Fetch data on mount
   useEffect(() => {
-    if (selectedFsName) {
-      fetchData();
-    }
-  }, [selectedFsName, fetchData]);
+    fetchData();
+  }, [fetchData]);
 
   // Effect 4: Set the current path and viewing file from URL after data loads
   useEffect(() => {
@@ -328,41 +307,6 @@ const FilesystemBrowser = ({ filesystems }) => {
     initialPathApplied.current = true;
   }, [directoryData, searchParams]);
 
-  // Effect 5: Update the list of files/folders to display when navigation occurs
-  useEffect(() => {
-    if (directoryData) {
-      let currentNavData = directoryData.Directory;
-      let found = true;
-      for (const part of currentPath) {
-        const nextDir = currentNavData.children?.find(
-          (c) => "Directory" in c && c.Directory.name === part,
-        );
-        if (nextDir) {
-          currentNavData = nextDir.Directory;
-        } else {
-          found = false;
-          break;
-        }
-      }
-      if (found && currentNavData?.children) {
-        setDisplayedData(
-          currentNavData.children.map((child) => {
-            const isFile = "File" in child;
-            const name = isFile ? child.File.name : child.Directory.name;
-            return {
-              name,
-              label: name,
-              isFile,
-              value: isFile ? name : undefined,
-            };
-          }),
-        );
-      } else {
-        setDisplayedData([]);
-      }
-    }
-  }, [directoryData, currentPath]);
-
   const displayPath = directoryData
     ? `/${directoryData.Directory.name}/${currentPath.join("/")}`.replace(
         /\/\/+/g,
@@ -379,7 +323,7 @@ const FilesystemBrowser = ({ filesystems }) => {
 
   // --- UPLOAD AND FILE CREATION LOGIC (Unchanged) ---
   const handleFileUpload = async (files) => {
-    if (!currentFsConfig?.uploadEndpoint) {
+    if (!filesystem.uploadEndpoint) {
       setError(str("Upload endpoint not configured."));
       return;
     }
@@ -391,7 +335,7 @@ const FilesystemBrowser = ({ filesystems }) => {
       const filePath = uploadPath ? `${uploadPath}/${file.name}` : file.name;
       try {
         const response = await authFetch(
-          `/api/v1/${currentFsConfig.uploadEndpoint}/${encodeURIComponent(filePath)}`,
+          `/api/v1/${filesystem.uploadEndpoint}/${encodeURIComponent(filePath)}`,
           { method: "POST", body: formData },
         );
         if (!response.ok) {
@@ -407,7 +351,7 @@ const FilesystemBrowser = ({ filesystems }) => {
   };
 
   const handleCreateFile = async () => {
-    if (!newFileName || !newFileType || !currentFsConfig?.uploadEndpoint)
+    if (!newFileName || !newFileType || !filesystem.uploadEndpoint)
       return;
     setLoading(true);
     setShowCreateModal(false);
@@ -427,7 +371,7 @@ const FilesystemBrowser = ({ filesystems }) => {
     formData.append("file", file);
     try {
       const response = await authFetch(
-        `/api/v1/${currentFsConfig.uploadEndpoint}/${encodeURIComponent(filePath)}`,
+        `/api/v1/${filesystem.uploadEndpoint}/${encodeURIComponent(filePath)}`,
         { method: "POST", body: formData },
       );
       if (response.ok) {
@@ -522,19 +466,6 @@ const FilesystemBrowser = ({ filesystems }) => {
     }
   };
 
-  const handleFsSelectionChange = (value) => {
-    if (value && value !== selectedFsName) {
-      setSelectedFsName(value);
-      // State for path/file will be cleared by the useEffect for selectedFsName change
-    }
-  };
-
-  const filesystemOptions = filesystems.map((fs) => ({
-    label: fs.name,
-    value: fs.name,
-  }));
-  const isCommonFile = selectedFsName === "common";
-
   const handleSelect = (eventKey) => {
     if (eventKey === "upload") fileInputRef.current?.click();
     else if (eventKey === "create-table") {
@@ -579,10 +510,14 @@ const FilesystemBrowser = ({ filesystems }) => {
         onChange={(e) => handleFileUpload(e.target.files)}
       />
 
-      {currentFsConfig?.historyEnabled && (
+      {filesystem.historyEnabled && (
         <CommitHistoryDrawer
           show={showCommitsDrawer}
-          onRevert={() => fetchData(true)}
+          onRevert={() => {
+            // The open file may have changed or vanished with the revert.
+            setViewingFile(null);
+            fetchData(true);
+          }}
           onClose={() => setShowCommitsDrawer(false)}
         />
       )}
@@ -623,20 +558,6 @@ const FilesystemBrowser = ({ filesystems }) => {
           padding: 10,
         }}
       >
-        {filesystems.length > 1 && (
-          <FilesystemsHeader>
-            <Folders />
-            <Trans>File systems</Trans>
-            <SelectPicker
-              data={filesystemOptions}
-              value={selectedFsName}
-              onChange={handleFsSelectionChange}
-              style={{ width: 120, minWidth: 100, flexShrink: 0 }}
-              cleanable={false}
-              searchable={false}
-            />
-          </FilesystemsHeader>
-        )}
         <div
           style={{
             display: "flex",
@@ -674,7 +595,7 @@ const FilesystemBrowser = ({ filesystems }) => {
           >
             {renderMenu()}
           </Dropdown>
-          {currentFsConfig?.historyEnabled && (
+          {filesystem.historyEnabled && (
             <IconButton
               icon={<History />}
               onClick={() => setShowCommitsDrawer(true)}
@@ -725,29 +646,34 @@ const FilesystemBrowser = ({ filesystems }) => {
                   />
                 </AnimationContainer>
               )}
-              {viewingFile !== null && currentFsConfig && (
+              {openFile && (
                 <AnimationContainer
                   $animateIn={viewingFile !== null && isAnimating}
                   $direction={animationDirection}
                   $isNew={true}
                 >
-                  {viewingFile && (
-                    <FileEditor
-                      fileName={viewingFile}
-                      filePath={fullFilePath}
-                      isCommonFile={isCommonFile}
-                      onClose={handleFileEditorClose}
-                      onSaveSuccess={() => fetchData(true)}
-                      onDeleteSuccess={() => fetchData(true)}
-                      readEndpoint={currentFsConfig.readEndpoint}
-                      uploadEndpoint={currentFsConfig.uploadEndpoint}
-                      deleteEndpoint={currentFsConfig.deleteEndpoint}
-                      validateEndpoint={
-                        currentFsConfig.validateEndpoint || null
-                      }
-                      fixEndpoint={currentFsConfig.fixEndpoint || null}
-                    />
-                  )}
+                  <FileEditor
+                    key={fullFilePath}
+                    fileName={viewingFile}
+                    filePath={fullFilePath}
+                    isCommonFile={isDefaultFile}
+                    isOverridden={openFile.origin === ORIGIN_OVERRIDDEN}
+                    onClose={handleFileEditorClose}
+                    onSaveSuccess={() => fetchData(true)}
+                    onDeleteSuccess={() => fetchData(true)}
+                    readEndpoint={
+                      isDefaultFile
+                        ? filesystem.defaults.readEndpoint
+                        : filesystem.readEndpoint
+                    }
+                    uploadEndpoint={filesystem.uploadEndpoint}
+                    deleteEndpoint={filesystem.deleteEndpoint}
+                    // Server-side checks only work on the user's own copy.
+                    validateEndpoint={
+                      isDefaultFile ? null : filesystem.validateEndpoint
+                    }
+                    fixEndpoint={isDefaultFile ? null : filesystem.fixEndpoint}
+                  />
                 </AnimationContainer>
               )}
             </>

@@ -1,4 +1,4 @@
-import { Table } from "rsuite";
+import { Table, Tag } from "rsuite";
 import {
   File as FileIcon,
   Folder as FolderIcon,
@@ -13,6 +13,7 @@ import {
   registerTranslations,
 } from "../../localization/LocaleContext";
 import Trans from "../../localization/Trans";
+import { ORIGIN_OVERRIDDEN } from "./mergeFileTrees";
 
 const { Column, HeaderCell, Cell } = Table;
 
@@ -24,6 +25,7 @@ registerTranslations("ua", {
   "Log File": "Файл журналу",
   File: "Файл",
   Directory: "Папка",
+  Overridden: "Перевизначено",
 });
 
 function getFileType(filename) {
@@ -113,15 +115,38 @@ export default function DirectoryViewTable({
         <HeaderCell>
           <Trans>Name</Trans>
         </HeaderCell>
-        <Cell style={{ cursor: "pointer" }}>
+        <Cell style={{ cursor: "pointer", paddingTop: 4, paddingBottom: 4 }}>
           {(rowData) => (
             <div
               style={{ display: "flex", alignItems: "center", gap: 8 }}
               key={rowData.label}
               data-testid={`file-entry-${rowData.label}`}
             >
-              {getIcon(rowData)}
-              {renderNameWithExtension(rowData.label)}
+              <span style={{ display: "flex", flexShrink: 0 }}>
+                {getIcon(rowData)}
+              </span>
+              {/* The flag sits under the name so narrow screens keep it. */}
+              <div style={{ minWidth: 0, lineHeight: "20px" }}>
+                <div
+                  style={{
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {renderNameWithExtension(rowData.label)}
+                </div>
+                {rowData.origin === ORIGIN_OVERRIDDEN && (
+                  <Tag
+                    size="sm"
+                    color="orange"
+                    style={{ display: "table", lineHeight: "16px", paddingTop: 0, paddingBottom: 0 }}
+                    data-testid={`file-overridden-${rowData.label}`}
+                  >
+                    <Trans>Overridden</Trans>
+                  </Tag>
+                )}
+              </div>
             </div>
           )}
         </Cell>

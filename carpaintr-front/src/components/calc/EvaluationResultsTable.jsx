@@ -16,7 +16,7 @@ registerTranslations('ua', {
   'Data source': 'Джерело даних', Table: 'Таблиця', Field: 'Поле', 'Ordering': 'Порядок', Tooltip: 'Підказка',
   Unit: 'Од.', Category: 'Категорія', 'Row options': 'Параметри рядка', 'Table details': 'Параметри таблиці',
 });
-const defaultGetEditorUrl = file => `/app/fileeditor?fs=Common&path=${encodeURIComponent(file)}`;
+const defaultGetEditorUrl = file => `/app/fileeditor?path=${encodeURIComponent(file)}`;
 const ROW_FIELDS = ['name', 'estimation', 'unit', 'price', 'sum', 'category', 'orderingNum', 'tooltip'];
 const TABLE_SHEET_FIELDS = [['name', 'Name'], ['total', 'Total']];
 const fmt = formatMoneyCell;

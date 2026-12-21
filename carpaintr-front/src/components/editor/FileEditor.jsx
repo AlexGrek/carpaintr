@@ -54,6 +54,9 @@ registerTranslations("ua", {
     "Ви впевнені, що хочете видалити файл",
   "This action cannot be undone.": "Цю дію неможливо скасувати.",
   "Delete Permanently": "Видалити назавжди",
+  "Restore default": "Відновити стандартний",
+  "Your changes will be removed and the default version restored for":
+    "Ваші зміни буде видалено та відновлено стандартну версію файлу",
   "Permission Denied": "Дозвіл відхилено",
   "Cannot delete common files.": "Неможливо видалити загальні файли.",
   "File not deleted:": "Файл не видалено:",
@@ -215,10 +218,11 @@ const FileEditor = ({
   fileName,
   filePath,
   isCommonFile,
+  isOverridden = false,
   onClose,
   onSaveSuccess,
   onDeleteSuccess,
-  readEndpoint,
+  readEndpoint: currentReadEndpoint,
   validateEndpoint = null,
   fixEndpoint = null,
   uploadEndpoint,
@@ -239,6 +243,9 @@ const FileEditor = ({
   const { str } = useLocale();
 
   const fileInputRef = useRef(null);
+  // Saving a default file turns it into an override, which changes the read
+  // endpoint. The editor already holds that content, so do not load it again.
+  const [readEndpoint] = useState(currentReadEndpoint);
 
   // Parse CSV data for table preview
   const csvData = useMemo(() => {
@@ -765,7 +772,18 @@ const FileEditor = ({
       onDrop={handleDrop}
     >
       <Header>
-        <Title>{fileName}</Title>
+        <Title>
+          {fileName}
+          {isOverridden && (
+            <Tag
+              color="orange"
+              style={{ marginLeft: 8, verticalAlign: "middle" }}
+              data-testid="file-editor-overridden"
+            >
+              <Trans>Overridden</Trans>
+            </Tag>
+          )}
+        </Title>
         <HeaderActions>
           <IconButton
             icon={<Download />}
@@ -790,12 +808,14 @@ const FileEditor = ({
             onClick={() => setShowDeleteConfirmation(true)}
             appearance="subtle"
             color="red"
-            title={str("Delete File")}
+            title={str(isOverridden ? "Restore default" : "Delete File")}
+            data-testid="file-editor-delete"
             disabled={!filePath || isCommonFile || loadingContent || isEditing}
           />
           <IconButton
             icon={<X />}
             onClick={onClose}
+            data-testid="file-editor-close"
             appearance="subtle"
             title={str("Close")}
           />
@@ -895,6 +915,7 @@ const FileEditor = ({
             <Button
               appearance="primary"
               onClick={handleEditAsText}
+            data-testid="file-editor-edit-text"
               disabled={loadingContent}
             >
               <Pencil style={{ marginRight: 5 }} /> <Trans>Edit as text</Trans>
@@ -906,6 +927,7 @@ const FileEditor = ({
                   <Button
                     appearance="primary"
                     onClick={() => handleSave()}
+            data-testid="file-editor-save"
                     disabled={!filePath || !hasUnsavedChanges || loadingContent}
                   >
                     <Save style={{ marginRight: 5 }} /> <Trans>Save</Trans>
@@ -1004,17 +1026,31 @@ const FileEditor = ({
         <Drawer.Header>
           <Drawer.Title>
             <AlertTriangle color="orange" style={{ marginRight: 10 }} />{" "}
-            <Trans>Confirm Deletion</Trans>
+            <Trans>
+              {isOverridden ? "Restore default" : "Confirm Deletion"}
+            </Trans>
           </Drawer.Title>
         </Drawer.Header>
         <Drawer.Body>
           <p>
-            <Trans>Are you sure you want to delete the file</Trans>{" "}
-            <strong>&quot;{fileName}&quot;</strong>?
+            <Trans>
+              {isOverridden
+                ? "Your changes will be removed and the default version restored for"
+                : "Are you sure you want to delete the file"}
+            </Trans>{" "}
+            <strong>&quot;{fileName}&quot;</strong>
+            {isOverridden ? "." : "?"}
           </p>
-          <Button onClick={handleDelete} appearance="primary" color="red">
+          <Button
+            onClick={handleDelete}
+            appearance="primary"
+            color="red"
+            data-testid="file-editor-delete-confirm"
+          >
             <Trash2 style={{ marginRight: 5 }} />{" "}
-            <Trans>Delete Permanently</Trans>
+            <Trans>
+              {isOverridden ? "Restore default" : "Delete Permanently"}
+            </Trans>
           </Button>
           <Button
             onClick={() => setShowDeleteConfirmation(false)}

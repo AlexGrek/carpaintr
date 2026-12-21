@@ -60,15 +60,12 @@ const DropdownNavLink = React.memo(function DropdownNavLink({
 });
 
 // Defined outside the component to prevent recreation on every render
-const adminFilesystemConfig = [
-  {
-    name: "root",
-    listEndpoint: "admin/editor/list_files",
-    readEndpoint: "admin/editor/read_file",
-    uploadEndpoint: "admin/editor/upload_file",
-    deleteEndpoint: "admin/editor/delete_file",
-  },
-];
+const adminFilesystemConfig = {
+  listEndpoint: "admin/editor/list_files",
+  readEndpoint: "admin/editor/read_file",
+  uploadEndpoint: "admin/editor/upload_file",
+  deleteEndpoint: "admin/editor/delete_file",
+};
 
 const AdminTools = () => {
   const isMobile = useMediaQuery({ maxWidth: 767 });
@@ -121,7 +118,7 @@ const AdminTools = () => {
       path: "files",
       title: "Файли",
       icon: HardDrive,
-      component: <FilesystemBrowser filesystems={adminFilesystemConfig} />,
+      component: <FilesystemBrowser filesystem={adminFilesystemConfig} />,
     },
   ];
 

@@ -47,19 +47,12 @@ const ProcessorLogEntry = ({ log, getEditorUrl }) => {
             <span style={{ marginRight: '6px' }}>{icon}</span>
             <strong>{log.processorName || '(unnamed)'}</strong>
             <a
-                href="/app/fileeditor?fs=User&path=procs"
+                href="/app/fileeditor?path=procs"
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{ ...FS_BADGE_BASE, marginLeft: '5px', backgroundColor: '#dbeafe', color: '#1d4ed8' }}
-                title="Open procs in User fs"
-            >U</a>
-            <a
-                href="/app/fileeditor?fs=Common&path=procs"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ ...FS_BADGE_BASE, marginLeft: '3px', backgroundColor: '#f3f4f6', color: '#374151' }}
-                title="Open procs in Common fs"
-            >C</a>
+                title="Open procs in file manager"
+            >F</a>
             {log.category && (
                 <span style={{ opacity: 0.6, marginLeft: '6px', fontWeight: 'normal' }}>
                     [{log.category}#{log.orderingNum}]
