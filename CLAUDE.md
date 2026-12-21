@@ -47,6 +47,10 @@ task docker-push       # Push to localhost:5000 registry
 task redeploy          # Build, push, restart k8s pods
 ```
 
+## Android App (`autolab-app/`)
+
+React Native app (Android only): splash screen with the logo, then an empty screen. Use `task app:run`, `task app:apk`, `task app:test`, `task app:lint`; see [autolab-app/README.md](autolab-app/README.md). JDK 17 and SDK detection live in `autolab-app/scripts/android.js`.
+
 ## Backup & Restore
 
 **Full documentation**: See [docs/backup.md](docs/backup.md)

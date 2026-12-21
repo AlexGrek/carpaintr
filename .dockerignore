@@ -30,6 +30,7 @@ backend-service-rust/.cargo/
 # Other services (not part of this image)
 pdf_backend/
 pdf_backend_playwright/
+autolab-app/
 
 # Autolab CLI: keep pyproject/source, drop local venv/build artifacts
 autolab-cli/.venv/

@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Android build output and local config
+build/
+.gradle/
+.kotlin/
+.cxx/
+.idea/
+*.iml
+*.hprof
+local.properties
+
+# Signing keys: never commit, except the shared debug key
+*.keystore
+*.jks
+!debug.keystore
+
+# Bundles, Metro and test output
+*.jsbundle
+.metro-health-check*
+/coverage
+.DS_Store

@@ -1,5 +1,10 @@
 version: "3"
 
+includes:
+  app:
+    taskfile: ./autolab-app/Taskfile.yml
+    dir: ./autolab-app
+
 env:
   # Deploy as the namespaced local-builder identity when its kubeconfig exists.
   # A KUBECONFIG already set in the environment wins.

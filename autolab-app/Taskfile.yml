@@ -1,0 +1,63 @@
+# Android app tasks, included from the root Taskfile as `app:`.
+version: "3"
+
+tasks:
+  deps:
+    desc: Install app dependencies if needed
+    status:
+      - test -d node_modules
+    cmds:
+      - npm install
+
+  doctor:
+    desc: Show the Node, JDK and Android SDK the app tasks use
+    cmds:
+      - node scripts/android.js doctor
+
+  sdk:
+    desc: Install the Android SDK packages the app needs
+    cmds:
+      - node scripts/android.js sdk
+
+  emulator:
+    desc: "Boot an Android emulator (AVD=name, default: first one)"
+    cmds:
+      - node scripts/android.js emulator {{.AVD}}
+
+  start:
+    desc: Start the Metro dev server
+    deps: [deps]
+    interactive: true
+    cmds:
+      - npm start
+
+  run:
+    desc: Build, install and launch on an emulator or device
+    deps: [deps]
+    interactive: true
+    cmds:
+      - node scripts/android.js run
+
+  apk:
+    desc: "Build an APK (VARIANT=debug|release, default: debug)"
+    deps: [deps]
+    cmds:
+      - node scripts/android.js apk {{.VARIANT}}
+
+  test:
+    desc: Run Jest tests
+    deps: [deps]
+    cmds:
+      - npm test
+
+  lint:
+    desc: Run ESLint and the TypeScript check
+    deps: [deps]
+    cmds:
+      - npm run lint
+      - npx tsc --noEmit
+
+  clean:
+    desc: Gradle clean
+    cmds:
+      - node scripts/android.js clean
